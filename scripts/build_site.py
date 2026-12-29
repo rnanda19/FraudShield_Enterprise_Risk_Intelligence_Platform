@@ -126,6 +126,10 @@ def results() -> dict:
     bcbs = [m for m in nb7.get("bcbs239_mapping", [])]
     usd = nb1["savings_vs_no_model_usd"]
     eur = nb1["savings_vs_no_model"]
+    cost = {r["Scenario"].split(" (")[0]: r["Total Cost (EUR)"] for r in nb1["financial_impact"]}
+    c_none, c_naive = cost["No model"], cost["Naive 0.5 threshold"]
+    c_opt = next(v for k, v in cost.items() if k.startswith("Cost-optimal"))
+    genuine = nb1["dataset"]["rows"] - (tp + fn)
     kpis = [
         (
             "Champion model",
@@ -167,6 +171,19 @@ def results() -> dict:
             "Training-serving drift",
             f"{nb4['training_serving_consistency']['max_abs_diff']:.1f}",
             f"API equals direct scoring on {nb4['training_serving_consistency']['n_rows_tested']} rows; p99 {nb4['latency_sla_ms']['server_reported']['p99']:.2f} ms in-process",
+            "good",
+        ),
+        (
+            "Fraud cost cut",
+            f"{1 - c_opt / c_none:.1%}",
+            f"vs no model; {1 - c_opt / c_naive:.1%} lower than the naive 0.5 threshold "
+            f"({money(c_naive - c_opt, '€')} ≈ {money((c_naive - c_opt) * nb1['eur_to_usd_rate'], '$')} more saved)",
+            "good",
+        ),
+        (
+            "Customer friction",
+            f"{fp / genuine * 10000:.1f}",
+            f"false alarms per 10,000 genuine transactions; {tp / (tp + fn) * 100:.0f} of every 100 frauds caught",
             "good",
         ),
         ("Materiality tier", f"Tier {nb6['model_tier']}", nb6.get("tier_description", ""), ""),
@@ -321,9 +338,9 @@ every number read from the notebooks' saved results.</p>
 <p class="sub"><a href="architecture.html">🔍 Open the zoomable full-size view</a> · source data → model build → validation and governance → secured serving → reports and agents.</p>
 <a href="architecture.html" title="Open the zoomable full-size view"><img class="arch" src="docs/architecture/system_architecture.svg" alt="System architecture"></a>
 <div class="grid3" style="margin-top:18px">
-<div class="box"><h4>Serve</h4>FastAPI with API key, exact SHAP per decision, batch scoring · Docker · Kubernetes (HPA, NetworkPolicy, TLS ingress)</div>
-<div class="box"><h4>Operate</h4>Prometheus metrics and 5 alert rules incl. flag-rate drift · Grafana dashboard · MLflow registry · Prefect pipeline</div>
-<div class="box"><h4>Secure</h4>CodeQL · Trivy · pip-audit · SBOM · OpenSSF Scorecard · signed image with build provenance</div>
+<div class="box"><h4>Serve</h4>FastAPI with named API keys, rate limit, exact SHAP per decision, batch scoring · Docker · Kubernetes staging and production (HPA, NetworkPolicy, TLS ingress)</div>
+<div class="box"><h4>Operate</h4>8 alert rules to Alertmanager with a runbook · Grafana dashboard · k6 load test · staged deploy with rollback · MLflow registry · Prefect pipeline</div>
+<div class="box"><h4>Secure</h4>Model fingerprint check · CodeQL · Trivy · pip-audit · ZAP attack scan · SBOM · Scorecard · signed, digest-pinned image enforced by Kyverno</div>
 <div class="box"><h4>AI agents</h4>Model Context Protocol server: 9 read-only tools over the secured API and the validated results</div>
 <div class="box"><h4>Govern</h4>Two-gate validation, drift monitoring, stress tests, materiality tier, BCBS 239, four-tier sign-off with blank human fields</div>
 <div class="box"><h4>Report</h4>PDF · PowerPoint · Excel · Word · two interactive dashboards - all filled from saved results</div>

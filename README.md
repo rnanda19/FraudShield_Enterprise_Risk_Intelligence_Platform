@@ -56,6 +56,8 @@ over the governed API, and **executive reports in five formats** filled from the
 | Cost-optimal threshold | **0.0443** | minimises fraud losses x4.41 plus false-alarm cost 9.2% - not the naive 0.5 |
 | Savings vs no model | **€200.0K** | ≈ $231.8K per 284,807 transactions (ECB rate 1.1592) |
 | Training-serving drift | **0.0** | API equals direct scoring on 500 rows; p99 0.97 ms in-process |
+| Fraud cost cut | **75.4%** | vs no model; 10.8% lower than the naive 0.5 threshold (€7.9K ≈ $9.1K more saved) |
+| Customer friction | **6.3** | false alarms per 10,000 genuine transactions; 83 of every 100 frauds caught |
 | Materiality tier | **Tier 2** | Moderate materiality -- proportionate, standard oversight |
 | BCBS 239 data gate | **PASS** | 6 principle groups mapped to evidence |
 | Governance sign-off | **21 / 30** | checks pass; every human approval field is left blank for a named approver |
@@ -131,13 +133,13 @@ Full description, deployment and decisions: **[docs/ARCHITECTURE.md](docs/ARCHIT
 |---|---|---|
 | Model build and validation | pandas · Polars · CatBoost · XGBoost · LightGBM · scikit-learn · imbalanced-learn · SHAP | `notebooks/`, `src/` |
 | Governance | two-gate validation · drift history · stress tests · materiality tier · BCBS 239 · sign-off package | `reports/nb2_results` … `nb9_results`, `docs/` |
-| Serving | FastAPI · API key · exact SHAP per decision · batch scoring · Prometheus `/metrics` | `deployment/` |
-| Platform | Docker (non-root, read-only) · Kubernetes (Kustomize, HPA, PDB, NetworkPolicy, TLS ingress) · Render blueprint | `deploy/k8s`, `docker-compose.yml`, `render.yaml` |
-| Observability | Prometheus · 5 alert rules (incl. flag-rate drift) · Grafana dashboard | `deploy/observability` |
-| MLOps | MLflow model registry · Prefect orchestration of all 13 notebooks | `mlops/`, `orchestration/` |
+| Serving | FastAPI · model fingerprint check · named rotatable API keys · per-client rate limit · exact SHAP per decision · batch scoring · JSON logs with request ids · OpenTelemetry · Prometheus `/metrics` | `deployment/` |
+| Platform | Docker (non-root, read-only, digest-pinned base) · Kubernetes (Kustomize staging + production, HPA, PDB, NetworkPolicy, TLS ingress, readiness gate) · Kyverno signature policy · Render blueprint | `deploy/k8s`, `docker-compose.yml`, `render.yaml` |
+| Observability | Prometheus · 8 alert rules with unit tests (incl. flag-rate drift, model integrity) · Alertmanager · Grafana dashboard · [runbook](docs/RUNBOOK.md) | `deploy/observability`, `docs/RUNBOOK.md` |
+| MLOps | MLflow model registry · Prefect orchestration of all 13 notebooks · monthly drift-monitor schedule | `mlops/`, `orchestration/` |
 | AI agents | Model Context Protocol server - 9 read-only tools, 1 resource, 1 prompt | `agents/` |
 | Reporting | PDF · PowerPoint · Excel · Word · two interactive dashboards · GitHub Pages site | `reports/`, `scripts/build_site.py` |
-| DevSecOps | GitHub Actions · CodeQL · Trivy · pip-audit · SBOM · Scorecard · cosign · provenance | `.github/` |
+| DevSecOps | GitHub Actions · CodeQL · Trivy · pip-audit · OWASP ZAP attack scan · k6 load test · SBOM · Scorecard · cosign sign + verify · provenance · staged deploy with rollback | `.github/` |
 
 ## 🚀 Quick start
 
@@ -147,7 +149,7 @@ git clone https://github.com/rnanda19/FraudShield_Enterprise_Risk_Intelligence_P
 cd FraudShield_Enterprise_Risk_Intelligence_Platform
 export FRAUDSHIELD_API_KEY=change-me        # Windows PowerShell: $env:FRAUDSHIELD_API_KEY="change-me"
 docker compose up -d --build
-# API docs http://localhost:8000/docs · Grafana http://localhost:3000 · Prometheus http://localhost:9090
+# API docs http://localhost:8000/docs · Grafana http://localhost:3000 · Prometheus http://localhost:9090 · Alertmanager http://localhost:9093
 ```
 
 **Score a transaction**
@@ -162,7 +164,11 @@ curl -X POST localhost:8000/score -H "X-API-Key: $FRAUDSHIELD_API_KEY" -H "Conte
 kubectl create namespace fraud-risk
 kubectl create secret generic fraudshield-api-key -n fraud-risk --from-literal=FRAUDSHIELD_API_KEY=<secret>
 kubectl apply -k deploy/k8s/overlays/production      # 3 pods, autoscaling to 10, TLS ingress
+kubectl apply -f deploy/k8s/policies/                 # with Kyverno: only signed release images may run
+python scripts/smoke_test.py --url https://<host> --key <secret>   # 9 checks against the live service
 ```
+Releases deploy automatically: staging, smoke test, production after manual approval, automatic rollback
+([docs/RUNBOOK.md](docs/RUNBOOK.md)).
 
 **Rebuild everything from the raw data**
 ```bash
@@ -178,10 +184,12 @@ python scripts/build_site.py               # refreshes the website and the READM
 | `POST /score` | fraud probability, FLAG/PASS at the cost-optimal threshold, model version, optional top-5 SHAP contributions |
 | `POST /score/batch` | the same for up to 1,000 transactions |
 | `GET /model_info` | version, threshold and why it was chosen, required features |
-| `GET /health` · `GET /metrics` | liveness and Prometheus metrics (open, no key) |
+| `GET /health` · `GET /ready` · `GET /metrics` | liveness, readiness (200 only with the verified model) and Prometheus metrics (open, no key) |
 
-Measured on the cloud test machine (300 requests, one client): p95 (95th percentile) **2.7 ms** per transaction,
-**9.1 ms** with SHAP explanations, **117 ms** for a batch of 1,000.
+Load test in CI on every pull request (k6, one pod with one worker, **200 requests/s for 60 s, 12,000 requests**):
+**0 errors**, p95 (95th percentile) **2.8 ms** per transaction and **9.1 ms** with SHAP explanations - far inside
+the 50 ms objective, which the test enforces. A batch of 1,000 scores in about 117 ms. The OWASP ZAP scan of the
+running API passes 119 rules with no High or Medium finding.
 
 ## 🤖 AI agents (MCP)
 
@@ -210,7 +218,10 @@ The prompt `fraud_case_review` walks an agent through reviewing one flagged tran
 | Dependencies | pip-audit on every requirements file (weekly too) · grouped Dependabot · dependency review |
 | Repository scan | Trivy - vulnerabilities, secrets, misconfiguration · gitleaks pre-commit hook |
 | Supply chain | release image signed with Sigstore cosign (keyless) · SLSA build provenance · SBOM (CycloneDX) |
-| Runtime | API key with constant-time check · non-root, read-only, seccomp, all capabilities dropped · default-deny NetworkPolicy · TLS ingress with rate limit · no raw features in logs |
+| Model integrity | SHA-256 fingerprint checked before the model file is opened (pickle can run code) · tampered file refused, alert raised |
+| Attack testing | OWASP ZAP actively scans the running API on every pull request; any High finding fails the build |
+| Deploy-time | Kyverno admits only images signed by this repository's release workflow, pinned by digest · release bundles pinned by digest |
+| Runtime | named API keys, constant-time check, rotation without downtime · per-client rate limit (429 + Retry-After) · security headers · non-root, read-only, seccomp, all capabilities dropped · default-deny NetworkPolicy · TLS ingress · JSON logs with request ids, never raw features |
 
 How to report a vulnerability, and the accepted advisories: [SECURITY.md](SECURITY.md).
 
@@ -221,8 +232,9 @@ make check      # black · isort · flake8 · mypy · tests · notebook syntax �
 ```
 The tests score the **real champion model**: the API's probability must equal the model's own (training-serving
 consistency), the SHAP contributions must add up exactly to the model's log-odds, every decision must follow the
-cost-optimal threshold, and the API key, batch limit and metrics are all checked. CI also validates the Kubernetes
-manifests, Prometheus rules and Grafana dashboard, and builds and health-checks the container.
+cost-optimal threshold, and the fingerprint check, named keys, rate limit, request ids, headers and log hygiene are
+all checked. CI also validates the Kubernetes manifests, the Kyverno policy, the Alertmanager config and the alert
+rules (with unit tests), then builds the container, smoke-tests it and load-tests it against the 50 ms objective.
 
 ## 📁 Repository map
 
@@ -231,11 +243,12 @@ manifests, Prometheus rules and Grafana dashboard, and builds and health-checks 
 ├── src/                   model benchmark, cost-optimal threshold, drift, two-gate validation, adversarial tests, model card
 ├── reports/               every notebook's saved results, dashboards and executive reports
 ├── deployment/            FastAPI scoring service, Dockerfile, champion model
-├── deploy/                Kubernetes (Kustomize base + production) · observability (Prometheus, Grafana)
+├── deploy/                Kubernetes (base, staging, production, Kyverno policy) · observability (Prometheus, Alertmanager, Grafana)
 ├── agents/                MCP server for AI agents
 ├── mlops/  orchestration/ MLflow registration · Prefect pipeline flow
-├── docs/                  architecture · decision records · readiness score · sign-off template
-├── scripts/  tests/       site builder · notebook checker · tests
+├── docs/                  architecture · runbook · decision records · readiness score · sign-off template
+├── loadtest/              k6 load test (run in CI)
+├── scripts/  tests/       site builder · smoke test · notebook checker · tests
 └── .github/               CI · security · release · Scorecard · Dependabot · issue forms
 ```
 

@@ -139,11 +139,11 @@ def build() -> str:
     ctr = [("Model risk governance", "#a78bfa", ["SR 26-2 framing · BCBS 239 mapping", "materiality tiering (NB06)", "4-tier sign-off, human fields blank",
             "MLflow registry: conditional alias", "model card per release"], "dashed target: independent validation"),
            ("CI/CD · DevSecOps", "#38bdf8", ["lint · type-check · tests on real model", "notebook syntax (13 notebooks)", "CodeQL · Trivy · pip-audit · SBOM",
-            "signed GHCR image with provenance", "Kubernetes + Prometheus validation"], "built: Prefect flow runs all 13 notebooks"),
+            "k6 load test · ZAP attack scan", "signed image · staged deploy · rollback"], "built: Prefect flow runs all 13 notebooks"),
            ("Monitoring & observability", "#34d399", ["PSI / KS drift history (NB03)", "flag-rate drift alert (5x validated)", "p95 latency vs 50 ms",
-            "Grafana dashboard · 5 alert rules", "inference log, hashed features"], "dashed target: on-call paging · tracing"),
-           ("Security & privacy", "#facc15", ["API key, constant-time check", "non-root · read-only · drop ALL", "no raw features in logs",
-            "anonymised (PCA) training data", "no secrets in the repository"], "dashed target: OAuth 2.0 · secrets vault")]
+            "8 alert rules → Alertmanager · runbook", "JSON logs · request ids · OpenTelemetry"], "built: monthly drift-monitor schedule"),
+           ("Security & privacy", "#facc15", ["model SHA-256 checked before loading", "named rotatable keys · rate limit", "Kyverno: signed images only",
+            "non-root · read-only · drop ALL", "no raw features in logs"], "dashed target: OAuth 2.0 · secrets vault")]
     for i, (title, col, lines, foot) in enumerate(ctr):
         x = 40 + i * 385
         g.append(box(x, 534, 370, 172, "#111a2e", "#24324f"))

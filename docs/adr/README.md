@@ -11,3 +11,4 @@ never edited after it is accepted; a new record supersedes it.
 | [0004](0004-registry-alias-follows-governance.md) | The MLflow alias follows the sign-off verdict, never the metrics alone | Accepted |
 | [0005](0005-ai-agents-through-the-governed-api.md) | AI agents score only through the secured API, with read-only tools | Accepted |
 | [0006](0006-one-worker-per-container.md) | One Uvicorn worker per container; scale with Kubernetes replicas | Accepted |
+| [0007](0007-verify-model-fingerprint-before-loading.md) | Verify the model fingerprint before loading it | Accepted |

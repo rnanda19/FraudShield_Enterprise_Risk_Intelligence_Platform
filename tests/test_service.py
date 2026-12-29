@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from conftest import MODEL, load_module
+from conftest import MODEL, _clean_env, load_module
 
 COLS = [f"V{i}" for i in range(1, 29)] + ["Amount"]
 
@@ -31,13 +31,14 @@ def model():
 
 @pytest.fixture()
 def svc(monkeypatch):
+    _clean_env()
     monkeypatch.setenv("MODEL_PATH", str(MODEL))
-    monkeypatch.delenv("FRAUDSHIELD_API_KEY", raising=False)
     return load_module("fs_app_open", "deployment/app.py")
 
 
 @pytest.fixture()
 def keyed(monkeypatch):
+    _clean_env()
     monkeypatch.setenv("MODEL_PATH", str(MODEL))
     monkeypatch.setenv("FRAUDSHIELD_API_KEY", "test-key")
     return load_module("fs_app_keyed", "deployment/app.py")
@@ -114,8 +115,8 @@ def test_api_key_and_metrics(keyed):
 
 
 def test_model_missing_reports_degraded(monkeypatch, tmp_path):
+    _clean_env()
     monkeypatch.setenv("MODEL_PATH", str(tmp_path / "missing.pkl"))
-    monkeypatch.delenv("FRAUDSHIELD_API_KEY", raising=False)
     mod = load_module("fs_app_missing", "deployment/app.py")
     with TestClient(mod.app) as c:
         assert c.get("/health").json()["status"] == "degraded"

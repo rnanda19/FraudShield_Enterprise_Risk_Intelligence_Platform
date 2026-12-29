@@ -1,4 +1,5 @@
 # Production overlay: released image, more replicas, the API key from a Secret.
+# The release workflow also publishes this overlay pinned to the image digest (fraudshield-k8s.yaml on each release).
 #   kubectl create namespace fraud-risk
 #   kubectl create secret generic fraudshield-api-key -n fraud-risk --from-literal=FRAUDSHIELD_API_KEY=<secret>
 #   kubectl apply -k deploy/k8s/overlays/production
@@ -11,4 +12,4 @@ replicas:
     count: 3
 images:
   - name: ghcr.io/rnanda19/fraudshield-api
-    newTag: 1.1.0
+    newTag: 1.2.0

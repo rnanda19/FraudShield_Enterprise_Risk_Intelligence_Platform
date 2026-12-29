@@ -1,6 +1,6 @@
 [project]
 name = "fraudshield-enterprise-risk-intelligence-platform"
-version = "1.1.0"
+version = "1.2.0"
 description = "FraudShield - cost-aware card-fraud detection with governance, a secured scoring API and MLOps"
 requires-python = ">=3.11"
 

@@ -1,15 +1,18 @@
-# FraudShield - scoring API with Prometheus and Grafana.
+# FraudShield - scoring API with Prometheus, Alertmanager and Grafana. Third-party images are pinned by digest.
 #   docker compose up --build          (set FRAUDSHIELD_API_KEY in a .env file to require the X-API-Key header)
 #   API docs: http://localhost:8000/docs   Grafana: http://localhost:3000 (admin / admin)   Prometheus: http://localhost:9090
+#   Alertmanager: http://localhost:9093
 name: fraudshield
 
 services:
   fraudshield-api:
     build: {context: ./deployment, dockerfile: Dockerfile}
-    image: fraudshield-api:1.0.0
+    image: fraudshield-api:local
     restart: unless-stopped
     environment:
       FRAUDSHIELD_API_KEY: ${FRAUDSHIELD_API_KEY:-}
+      FRAUDSHIELD_API_KEYS: ${FRAUDSHIELD_API_KEYS:-}
+      FRAUDSHIELD_RATE_LIMIT_RPS: ${FRAUDSHIELD_RATE_LIMIT_RPS:-50}
     read_only: true
     tmpfs: [/tmp]
     security_opt: ["no-new-privileges:true"]
@@ -19,16 +22,25 @@ services:
         limits: {cpus: "1.0", memory: 1g}
 
   prometheus:
-    image: prom/prometheus:v3.5.0
+    image: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
     restart: unless-stopped
     volumes:
       - ./deploy/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./deploy/observability/alerts.yml:/etc/prometheus/alerts.yml:ro
     ports: ["9090:9090"]
-    depends_on: [fraudshield-api]
+    depends_on: [fraudshield-api, alertmanager]
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1@sha256:27c475db5fb156cab31d5c18a4251ac7ed567746a2483ff264516437a39b15ba
+    restart: unless-stopped
+    volumes:
+      - ./deploy/observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      # put the on-call webhook address in this git-ignored folder as a file named webhook-url
+      - ./deploy/observability/alertmanager/secrets:/etc/alertmanager/secrets:ro
+    ports: ["9093:9093"]
 
   grafana:
-    image: grafana/grafana:12.1.0
+    image: grafana/grafana:12.1.0@sha256:6ac590e7cabc2fbe8d7b8fc1ce9c9f0582177b334e0df9c927ebd9670469440f
     restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}

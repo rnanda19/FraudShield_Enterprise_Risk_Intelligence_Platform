@@ -53,7 +53,7 @@ flowchart TB
     end
     API["Scoring API (FastAPI)<br/>/score · /score/batch · /model_info<br/>/health · /metrics"]:::svc
     MCP["MCP server<br/>9 read-only tools"]:::svc
-    PROM["Prometheus<br/>5 alert rules"]:::ops
+    PROM["Prometheus<br/>8 alert rules → Alertmanager"]:::ops
     GRAF["Grafana<br/>8-panel dashboard"]:::ops
     MLF["MLflow registry<br/>alias from sign-off"]:::ops
     PRE["Prefect flow<br/>13 notebooks in order"]:::ops
@@ -91,7 +91,7 @@ sequenceDiagram
     participant M as CatBoost champion
     participant P as Prometheus
     C->>A: POST /score {features, explain}
-    A->>A: check X-API-Key (constant time)
+    A->>A: request id · named X-API-Key (constant time) · per-client rate limit
     A->>A: validate 30 features, finite values, Amount ≥ 0
     A->>M: predict_proba
     M-->>A: fraud probability
@@ -127,6 +127,12 @@ flowchart LR
     REG[("ghcr.io/rnanda19/fraudshield-api<br/>signed · SBOM · provenance")]:::s -.image.-> P1
 ```
 
+A pod receives traffic only after `/ready` confirms the fingerprint-verified model is loaded. With Kyverno
+installed, a pod starts only from an image signed by this repository's release workflow
+(`deploy/k8s/policies/`). The staging overlay (`fraud-risk-staging`) mirrors production with one replica; the Deploy
+workflow promotes a release from staging to production and rolls back if the production smoke test fails
+([RUNBOOK](RUNBOOK.md)).
+
 Each pod runs one Uvicorn worker as user 10001 with a read-only root filesystem, all capabilities dropped and
 seccomp RuntimeDefault. The production overlay sets three replicas.
 
@@ -149,7 +155,9 @@ flowchart LR
     PR["Push / pull request"] --> CI["CI<br/>lint · mypy · tests 3.11/3.12 · notebook syntax ·<br/>site current · k8s + Prometheus validation · container health"]
     PR --> SEC["Security<br/>CodeQL · pip-audit · Trivy · SBOM · dependency review"]
     MAIN["main"] --> SC["OpenSSF Scorecard"]
-    TAG["Tag v*.*.*"] --> REL["Release<br/>image → ghcr.io · cosign signature ·<br/>SLSA provenance · Trivy · Kubernetes bundle"]
+    PR --> PERF["Container<br/>smoke test · k6 load test (p95 < 50 ms) · ZAP attack scan"]
+    TAG["Tag v*.*.*"] --> REL["Release<br/>image → ghcr.io · cosign sign + verify ·<br/>SLSA provenance · Trivy · digest-pinned bundles"]
+    REL --> DEP["Deploy<br/>staging · smoke · approved production · rollback"]
 ```
 
 ## 8. Built vs target state
@@ -160,5 +168,6 @@ flowchart LR
 | Scoring | container with exact SHAP, autoscaling on Kubernetes | wired into the authorisation path with a fallback rule set and a latency budget |
 | Monitoring | drift history, flag-rate drift alert, latency and error alerts | label feedback from chargebacks, champion-challenger, scheduled re-validation |
 | Governance | sign-off package with every human field blank | named approvers, model inventory, independent validation |
-| Identity | API key | OAuth 2.0 / mTLS through the bank's gateway |
+| Identity | named, rotatable API keys per client | OAuth 2.0 / mTLS through the bank's gateway |
+| Deployment | staging → approved production with automatic rollback, signed digest-pinned images, Kyverno admission | the bank's change-management approval in front of the production environment |
 | Secrets | Kubernetes Secret | external secrets manager (Vault, cloud KMS) |
