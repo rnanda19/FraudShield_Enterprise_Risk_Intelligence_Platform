@@ -77,9 +77,6 @@ over the governed API, and **executive reports in five formats** filled from the
 | Governance | BCBS 239 data-governance mapping | notebook 07 | [▶ open](https://rnanda19.github.io/FraudShield_Enterprise_Risk_Intelligence_Platform/reports/nb7_results/bcbs239_governance_mapping.html) |
 | Governance | Regulatory and human-oversight note | notebook 08 | [▶ open](https://rnanda19.github.io/FraudShield_Enterprise_Risk_Intelligence_Platform/reports/nb8_results/regulatory_oversight.html) |
 | Governance | Governance sign-off package | notebook 09, human fields blank | [▶ open](https://rnanda19.github.io/FraudShield_Enterprise_Risk_Intelligence_Platform/reports/nb9_results/governance_signoff_populated.html) |
-| Model build | Notebook 01 report | Word | [download](https://rnanda19.github.io/FraudShield_Enterprise_Risk_Intelligence_Platform/reports/Fraud_Detection_Notebook01_Report.docx) |
-| Model build | Notebook 01 workbook | Excel | [download](https://rnanda19.github.io/FraudShield_Enterprise_Risk_Intelligence_Platform/reports/Fraud_Detection_Notebook01_Workbook.xlsx) |
-| Model build | Platform master playbook | Word | [download](https://rnanda19.github.io/FraudShield_Enterprise_Risk_Intelligence_Platform/reports/Fraud_Detection_Platform_Master_Playbook.docx) |
 <!-- RESULTS:END -->
 
 ## ⚡ Why this repo is different
@@ -233,7 +230,8 @@ make check      # black · isort · flake8 · mypy · tests · notebook syntax �
 The tests score the **real champion model**: the API's probability must equal the model's own (training-serving
 consistency), the SHAP contributions must add up exactly to the model's log-odds, every decision must follow the
 cost-optimal threshold, and the fingerprint check, named keys, rate limit, request ids, headers and log hygiene are
-all checked. CI also validates the Kubernetes manifests, the Kyverno policy, the Alertmanager config and the alert
+all checked. Every report format (dashboards, PDF, PowerPoint, Excel, Word, model card, README, website) is
+checked against the saved results by `scripts/check_report_consistency.py` ([latest result](reports/consistency_report.md)). CI also validates the Kubernetes manifests, the Kyverno policy, the Alertmanager config and the alert
 rules (with unit tests), then builds the container, smoke-tests it and load-tests it against the 50 ms objective.
 
 ## 📁 Repository map

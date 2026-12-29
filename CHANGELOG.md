@@ -3,6 +3,15 @@
 All notable changes, newest first. Releases follow semantic versioning from 1.1.0; the notebook entries below record
 the original build, one verified milestone each.
 
+## 1.2.1 - 2026-12-29 - cross-format consistency
+- `scripts/check_report_consistency.py` checks 13 KPIs across every published format (two HTML dashboards, PDF,
+  PowerPoint, Excel, Word, model cards, README, website) against the notebooks' saved results; it runs in CI and in
+  the tests, and writes `reports/consistency_report.md`. Current result: 0 conflicts.
+- Three hand-written documents from the first notebook-01 run (Notebook 01 report and workbook, platform master
+  playbook) contradicted the final results (for example precision 69.64% vs 69.51%, savings €199,450.76 vs
+  €199,995.35, Tier 1 vs Tier 2). They are moved to `reports/archive/2026-09-13_first_run/` with a note and removed
+  from the website.
+
 ## 1.2.0 - 2026-12-29 - hardening release
 - **Model integrity:** the API checks the model file's SHA-256 fingerprint before opening it and refuses a mismatch
   (`/ready` answers 503, `ModelIntegrityFailure` alert).

@@ -1,0 +1,6 @@
+# Reading every report format for scripts/check_report_consistency.py (PDF, PowerPoint, Word, Excel, HTML)
+pypdf==7.4.2
+python-pptx==1.0.2
+python-docx==1.2.0
+openpyxl==3.1.5
+beautifulsoup4==4.15.0

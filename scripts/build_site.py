@@ -89,14 +89,6 @@ REPORT_FILES = [
         "notebook 09, human fields blank",
         "reports/nb9_results/governance_signoff_populated.html",
     ),
-    ("Model build", "Notebook 01 report", "Word", "reports/Fraud_Detection_Notebook01_Report.docx"),
-    ("Model build", "Notebook 01 workbook", "Excel", "reports/Fraud_Detection_Notebook01_Workbook.xlsx"),
-    (
-        "Model build",
-        "Platform master playbook",
-        "Word",
-        "reports/Fraud_Detection_Platform_Master_Playbook.docx",
-    ),
 ]
 
 
