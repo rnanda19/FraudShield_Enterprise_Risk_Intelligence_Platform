@@ -206,7 +206,7 @@ The prompt `fraud_case_review` walks an agent through reviewing one flagged tran
 
 | Control | How |
 |---|---|
-| Static analysis | CodeQL `security-extended` on Python and workflows, every push and pull request |
+| Static analysis | CodeQL code scanning on Python and workflows, every push and pull request |
 | Dependencies | pip-audit on every requirements file (weekly too) · grouped Dependabot · dependency review |
 | Repository scan | Trivy - vulnerabilities, secrets, misconfiguration · gitleaks pre-commit hook |
 | Supply chain | release image signed with Sigstore cosign (keyless) · SLSA build provenance · SBOM (CycloneDX) |

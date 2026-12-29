@@ -12,7 +12,7 @@ repository. You will get an acknowledgement within 5 working days and a fix or a
 ## What protects this platform
 | Layer | Control |
 |---|---|
-| Code | CodeQL (security-extended) on every push and pull request; flake8/mypy; pre-commit with gitleaks secret scanning |
+| Code | CodeQL code scanning (GitHub default setup, Python and Actions) on every push and pull request; flake8/mypy; pre-commit with gitleaks secret scanning |
 | Dependencies | pip-audit on every requirements file, weekly; grouped Dependabot for pip, GitHub Actions and the base image; dependency review on pull requests |
 | Repository | Trivy scan for vulnerabilities, secrets and misconfiguration; OpenSSF Scorecard; third-party actions pinned by commit |
 | Container | non-root user 10001, read-only root filesystem, all Linux capabilities dropped, seccomp RuntimeDefault, one process per container |
