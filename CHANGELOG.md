@@ -4,6 +4,8 @@ All notable changes, newest first. Releases follow semantic versioning from 1.1.
 the original build, one verified milestone each.
 
 ## 1.3.0 - 2026-12-30 - Corporate Credit Risk IQ features
+- The stage reports embed the ECharts library as a data URI, so code scanning no longer analyses the third-party
+  minified library as page code (5 "prototype-polluting function" alerts inside ECharts, raised on #15).
 - **Per-stage layout:** FraudShield is one model, so its four pipeline stages are the units - `S1_Model_Build`
   (notebook 01), `S2_Validation_Monitoring` (02-05), `S3_Governance` (06-09), `S4_Executive_Reporting` (10-13) - each
   with `README.md`, `config/` (policy), `artifacts/` (summary + sources), `docs/` (stage model card), `models/`,

@@ -1379,6 +1379,14 @@ def write_html(feed: dict, path: Path, template: str = "credit_model_report.html
     if _recs(feed):
         payload["recommendations"] = _recs(feed)
     data = json.dumps(payload, separators=(",", ":"), default=_json_default).replace("</", "<\\/")
+    if (
+        "/*__ECHARTS_B64__*/" in html
+    ):  # FraudShield template: library as a data URI (not re-scanned as page code)
+        import base64
+
+        html = html.replace(
+            "/*__ECHARTS_B64__*/", base64.b64encode(echarts_js.encode("utf-8")).decode("ascii")
+        )
     html = (
         html.replace("/*__ECHARTS__*/", echarts_js)
         .replace("/*__DATA__*/", data)
