@@ -44,3 +44,24 @@ groups:
         annotations:
           summary: "More than 1 rejected request per second"
           description: "Requests without a valid X-API-Key - a misconfigured client or a probing attempt."
+      - alert: ModelNotLoaded
+        # the API is up but refused or could not open the model (fingerprint mismatch, missing file)
+        expr: max by (instance) (fs_model_loaded) == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.instance }} is running without a model"
+          description: "Scoring answers 503. Check the startup log for 'MODEL NOT LOADED' (docs/RUNBOOK.md)."
+      - alert: ModelIntegrityFailure
+        expr: increase(fs_model_integrity_failures_total[10m]) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: "A model file failed its SHA-256 fingerprint check"
+          description: "Treat as a security incident: the deployed model file is not the released one (docs/RUNBOOK.md)."
+      - alert: ClientRateLimited
+        expr: sum by (client) (rate(fs_rate_limited_total[5m])) > 0.5
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Client {{ $labels.client }} is being rate limited"
+          description: "A client keeps exceeding its per-client limit - a runaway job, a retry storm or abuse."

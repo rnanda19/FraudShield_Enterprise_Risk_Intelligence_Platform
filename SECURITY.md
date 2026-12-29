@@ -14,11 +14,15 @@ repository. You will get an acknowledgement within 5 working days and a fix or a
 |---|---|
 | Code | CodeQL code scanning (GitHub default setup, Python and Actions) on every push and pull request; flake8/mypy; pre-commit with gitleaks secret scanning |
 | Dependencies | pip-audit on every requirements file, weekly; grouped Dependabot for pip, GitHub Actions and the base image; dependency review on pull requests |
+| Attack testing | OWASP ZAP active scan of the running API on every pull request; High findings fail the build |
 | Repository | Trivy scan for vulnerabilities, secrets and misconfiguration; OpenSSF Scorecard; third-party actions pinned by commit |
-| Container | non-root user 10001, read-only root filesystem, all Linux capabilities dropped, seccomp RuntimeDefault, one process per container |
-| Supply chain | release image signed keylessly with Sigstore cosign, SLSA build provenance attested, SBOM (software bill of materials) attached |
-| Runtime | `X-API-Key` on every scoring endpoint (constant-time comparison); TLS at the Kubernetes ingress; default-deny NetworkPolicy; rate limit 100 requests/s; batch limit 1,000 |
-| Data | raw data never committed; inference logs keep a SHA-256 hash of the features, never the raw values |
+| Model | SHA-256 fingerprint verified before the model file is opened; a mismatch is refused and raises the ModelIntegrityFailure alert |
+| Container | base image pinned by digest; non-root user/group 10001, read-only root filesystem, all Linux capabilities dropped, seccomp RuntimeDefault, one process per container |
+| Supply chain | release image signed keylessly with Sigstore cosign and the signature verified in the same run; SLSA build provenance attested; SBOM (software bill of materials) attached; Kubernetes bundles pinned to the digest; Kyverno admission policy admits only images signed by the release workflow |
+| Runtime | named `X-API-Key` keys per client (constant-time comparison, rotation without downtime); per-client rate limit in the API (429 with Retry-After) plus 100 requests/s at the ingress; batch limit 1,000; security headers; TLS at the Kubernetes ingress; default-deny NetworkPolicy |
+| Data | raw data never committed; JSON logs carry request ids and decisions, never feature values; inference logs keep a SHA-256 hash of the features |
+
+Incident handling for each alert, key rotation and rollback: [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 ## Accepted advisories
 Advisories with **no fixed release** that were assessed and accepted. Each is ignored by name only (`.trivyignore`,

@@ -1,0 +1,138 @@
+name: Deploy
+# After a successful release: staging first (smoke test), then production behind a manual approval (GitHub
+# environment "production"), with an automatic rollback if the production smoke test fails. A Render deploy runs
+# when its hook is configured. Each target is skipped, with a notice, until its secrets exist - see docs/RUNBOOK.md.
+#
+# Secrets (Settings -> Secrets and variables -> Actions):
+#   KUBE_CONFIG_STAGING, KUBE_CONFIG_PRODUCTION  kubeconfig files (base64) for the two clusters or namespaces
+#   FRAUDSHIELD_SMOKE_KEY                        an API key the smoke test may use on staging and production
+#   RENDER_DEPLOY_HOOK_URL                       Render "Deploy Hook" of the fraudshield-api service
+# Variables: STAGING_URL, PRODUCTION_URL, RENDER_URL  (public HTTPS addresses used by the smoke test)
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to deploy, e.g. v1.2.0"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    name: Which release
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.t.outputs.tag }}
+    steps:
+      - id: t
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          RUN_TAG: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          tag="${INPUT_TAG:-$RUN_TAG}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a release tag: $tag"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  staging:
+    name: Staging (Kubernetes)
+    needs: resolve
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v7
+        with: {ref: "${{ needs.resolve.outputs.tag }}"}
+      - name: Deploy the digest-pinned staging bundle from the release
+        id: deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_STAGING }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          if [ -z "$KUBE_CONFIG" ]; then
+            echo "::notice::KUBE_CONFIG_STAGING is not set - staging deploy skipped"; echo "skipped=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "$KUBE_CONFIG" | base64 -d > "$RUNNER_TEMP/kubeconfig"; export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          gh release download "$TAG" -p fraudshield-k8s-staging.yaml -D "$RUNNER_TEMP"
+          kubectl apply -f "$RUNNER_TEMP/fraudshield-k8s-staging.yaml"
+          kubectl -n fraud-risk-staging rollout status deployment/fraudshield-api --timeout=300s
+      - name: Smoke test staging
+        if: steps.deploy.outputs.skipped != 'true'
+        env:
+          URL: ${{ vars.STAGING_URL }}
+          KEY: ${{ secrets.FRAUDSHIELD_SMOKE_KEY }}
+        run: python3 scripts/smoke_test.py --url "$URL" --key "$KEY"
+
+  production:
+    name: Production (Kubernetes, manual approval)
+    needs: [resolve, staging]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+        with: {ref: "${{ needs.resolve.outputs.tag }}"}
+      - name: Deploy the digest-pinned production bundle from the release
+        id: deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_PRODUCTION }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          if [ -z "$KUBE_CONFIG" ]; then
+            echo "::notice::KUBE_CONFIG_PRODUCTION is not set - production deploy skipped"; echo "skipped=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "$KUBE_CONFIG" | base64 -d > "$RUNNER_TEMP/kubeconfig"; export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          gh release download "$TAG" -p fraudshield-k8s.yaml -D "$RUNNER_TEMP"
+          kubectl apply -f "$RUNNER_TEMP/fraudshield-k8s.yaml"
+          kubectl -n fraud-risk rollout status deployment/fraudshield-api --timeout=600s
+      - name: Smoke test production
+        id: smoke
+        if: steps.deploy.outputs.skipped != 'true'
+        env:
+          URL: ${{ vars.PRODUCTION_URL }}
+          KEY: ${{ secrets.FRAUDSHIELD_SMOKE_KEY }}
+        run: python3 scripts/smoke_test.py --url "$URL" --key "$KEY"
+      - name: Roll back if the smoke test failed
+        if: failure() && steps.deploy.outputs.skipped != 'true'
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_PRODUCTION }}
+        run: |
+          echo "$KUBE_CONFIG" | base64 -d > "$RUNNER_TEMP/kubeconfig"; export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          kubectl -n fraud-risk rollout undo deployment/fraudshield-api
+          kubectl -n fraud-risk rollout status deployment/fraudshield-api --timeout=600s
+          echo "::error::production smoke test failed - rolled back to the previous version"
+
+  render:
+    name: Render (public demo)
+    needs: resolve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: {ref: "${{ needs.resolve.outputs.tag }}"}
+      - name: Trigger the Render deploy and wait for the new version
+        id: deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          URL: ${{ vars.RENDER_URL }}
+        run: |
+          if [ -z "$HOOK" ] || [ -z "$URL" ]; then
+            echo "::notice::RENDER_DEPLOY_HOOK_URL or RENDER_URL is not set - Render deploy skipped"; echo "skipped=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          sleep 60
+          for i in $(seq 1 60); do curl -fs "$URL/ready" > /dev/null && exit 0; sleep 10; done
+          echo "::error::Render service did not become ready in 10 minutes"; exit 1
+      - name: Smoke test Render
+        if: steps.deploy.outputs.skipped != 'true'
+        env:
+          URL: ${{ vars.RENDER_URL }}
+          KEY: ${{ secrets.FRAUDSHIELD_SMOKE_KEY }}
+        run: python3 scripts/smoke_test.py --url "$URL" --key "$KEY"

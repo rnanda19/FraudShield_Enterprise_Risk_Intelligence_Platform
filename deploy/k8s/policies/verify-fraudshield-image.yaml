@@ -1,0 +1,37 @@
+# Admission policy (Kyverno 1.13+): a FraudShield pod starts only if its image
+#   - comes from this repository's release workflow, signed keylessly with Sigstore cosign, and
+#   - is referenced by digest (Kyverno rewrites a tag to the verified digest).
+# Install Kyverno once per cluster, then: kubectl apply -f deploy/k8s/policies/verify-fraudshield-image.yaml
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-fraudshield-image
+  annotations:
+    policies.kyverno.io/title: Verify FraudShield image signature
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Only images signed by the FraudShield release workflow (GitHub OIDC identity, Sigstore transparency log)
+      may run in the fraud-risk namespaces.
+spec:
+  validationFailureAction: Enforce
+  background: false
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: signed-by-release-workflow
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [fraud-risk, fraud-risk-staging]
+      verifyImages:
+        - imageReferences: ["ghcr.io/rnanda19/fraudshield-api*"]
+          mutateDigest: true
+          verifyDigest: true
+          required: true
+          attestors:
+            - entries:
+                - keyless:
+                    subject: "https://github.com/rnanda19/FraudShield_Enterprise_Risk_Intelligence_Platform/.github/workflows/release.yml@refs/tags/*"
+                    issuer: "https://token.actions.githubusercontent.com"
+                    rekor:
+                      url: https://rekor.sigstore.dev

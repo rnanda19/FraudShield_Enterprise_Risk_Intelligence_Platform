@@ -6,3 +6,6 @@ numpy==2.4.4
 scikit-learn==1.8.0
 catboost==1.2.10
 prometheus-client==0.27.0
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-http==1.46.2
+opentelemetry-instrumentation-fastapi==0.67b2

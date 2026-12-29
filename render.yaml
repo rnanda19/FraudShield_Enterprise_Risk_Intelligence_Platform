@@ -14,7 +14,8 @@ services:
     dockerfilePath: ./deployment/Dockerfile
     dockerContext: ./deployment
     plan: free
-    healthCheckPath: /health
+    healthCheckPath: /ready   # 200 only once the fingerprint-verified model is loaded
+    autoDeploy: false          # deploys come from the Deploy workflow after a signed release
     envVars:
       - key: MODEL_PATH
         value: /app/model/champion_model.pkl
@@ -24,3 +25,5 @@ services:
         value: "0.04430724903309097"
       - key: FRAUDSHIELD_API_KEY
         generateValue: true   # Render creates a random key; read it in the dashboard and send it as X-API-Key
+      - key: FRAUDSHIELD_RATE_LIMIT_RPS
+        value: "20"           # public demo: tighter per-client limit

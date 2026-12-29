@@ -17,3 +17,18 @@ def load_module(name: str, rel: str):
     sys.modules[name] = mod
     spec.loader.exec_module(mod)
     return mod
+
+
+def _clean_env():
+    import os
+
+    for k in (
+        "FRAUDSHIELD_API_KEY",
+        "FRAUDSHIELD_API_KEYS",
+        "MODEL_SHA256",
+        "FRAUDSHIELD_ALLOW_UNVERIFIED_MODEL",
+        "FRAUDSHIELD_RATE_LIMIT_RPS",
+        "FRAUDSHIELD_RATE_LIMIT_BURST",
+        "OTEL_EXPORTER_OTLP_ENDPOINT",
+    ):
+        os.environ.pop(k, None)

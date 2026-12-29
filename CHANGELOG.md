@@ -3,6 +3,21 @@
 All notable changes, newest first. Releases follow semantic versioning from 1.1.0; the notebook entries below record
 the original build, one verified milestone each.
 
+## 1.2.0 - 2026-12-29 - hardening release
+- **Model integrity:** the API checks the model file's SHA-256 fingerprint before opening it and refuses a mismatch
+  (`/ready` answers 503, `ModelIntegrityFailure` alert).
+- **Access control:** named, rotatable API keys per client; per-client rate limit (429 with Retry-After); security
+  headers; request ids on every response and log line; JSON logs; optional OpenTelemetry tracing.
+- **Supply chain:** base and observability images pinned by digest; release signature verified in the same run;
+  Kubernetes bundles pinned to the image digest; Kyverno policy that admits only signed release images.
+- **Deployment:** staging overlay, Deploy workflow (staging → smoke test → approved production → smoke test →
+  automatic rollback; Render), readiness probe on the verified model, `scripts/smoke_test.py`.
+- **Operations:** Alertmanager, three new alerts (model not loaded, integrity failure, client rate limited), unit
+  tests for the alert rules, `docs/RUNBOOK.md`, monthly drift-monitor schedule (`--serve-monitoring`).
+- **Testing:** k6 load test (200 requests/s, p95 < 50 ms) and OWASP ZAP attack scan in CI; 30 tests.
+- **Results:** website and README add fraud cost cut (75.4% vs no model, 10.8% vs the 0.5 threshold) and customer
+  friction (6.3 false alarms per 10,000 genuine transactions).
+
 ## 1.1.0 - 2026-12-29 - platform release
 - **Scoring API hardened:** API key (constant-time check), exact SHAP explanations per decision, batch scoring
   (up to 1,000), input validation, Prometheus `/metrics`, model-missing degraded mode.

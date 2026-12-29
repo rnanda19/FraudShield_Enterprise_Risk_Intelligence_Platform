@@ -29,3 +29,10 @@ orchestration/runs/
 .mypy_cache/
 .pytest_cache/
 .env
+
+# Alertmanager destination (secret)
+deploy/observability/alertmanager/secrets/
+
+# CI and local test outputs
+loadtest-summary.json
+zap/

@@ -9,3 +9,6 @@ pytest>=8
 pre-commit>=3.7
 prometheus-client==0.27.0
 mcp>=2.4,<3
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-http==1.46.2
+opentelemetry-instrumentation-fastapi==0.67b2

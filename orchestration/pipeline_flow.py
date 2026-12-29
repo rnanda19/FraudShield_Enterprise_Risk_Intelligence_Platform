@@ -9,6 +9,7 @@ Executed copies go to orchestration/runs/<timestamp>/; the notebooks in the repo
     python orchestration/pipeline_flow.py --plan            # show the order, run nothing
     python orchestration/pipeline_flow.py --from 10         # rebuild only the reports
     python orchestration/pipeline_flow.py --only 03         # one notebook (e.g. the drift monitor)
+    python orchestration/pipeline_flow.py --serve-monitoring  # drift monitor (notebook 03) on the 1st of each month
     prefect server start  (optional)                        # dashboard of runs at http://127.0.0.1:4200
 
 Set FRAUDSHIELD_DATA to the path of creditcard.csv if it is not in data/raw/.
@@ -75,6 +76,14 @@ def run_notebook(nb_path: str, out_dir: str, kernel: str, timeout_s: int) -> dic
     return {"notebook": p.name, "seconds": round(time.perf_counter() - t0, 1), "executed_copy": str(out)}
 
 
+MONITORING_CRON = "0 7 1 * *"  # 07:00 on the 1st of every month (machine's local time)
+
+
+def as_params(steps) -> list[list[str]]:
+    """JSON-safe flow parameters (a scheduled run stores them on the Prefect server)."""
+    return [[sid, str(nb), group] for sid, nb, group in steps]
+
+
 def build_flow():
     from prefect import flow, get_run_logger, task
 
@@ -102,6 +111,12 @@ def main() -> None:
     ap.add_argument("--only", help="one notebook (e.g. 03) or one group (build, validate, report)")
     ap.add_argument("--kernel", default=os.environ.get("FRAUDSHIELD_KERNEL", "python3"))
     ap.add_argument("--timeout", type=int, default=7200, help="seconds per notebook")
+    ap.add_argument(
+        "--serve-monitoring", action="store_true", help="schedule the drift monitor (notebook 03)"
+    )
+    ap.add_argument(
+        "--cron", default=MONITORING_CRON, help=f"schedule for --serve-monitoring (default {MONITORING_CRON})"
+    )
     args = ap.parse_args()
     steps = select(plan(), args.start, args.only)
     missing = [str(s[1].relative_to(ROOT)) for s in steps if not s[1].exists()]
@@ -111,7 +126,17 @@ def main() -> None:
         for i, (sid, nb, group) in enumerate(steps, 1):
             print(f"{i:2d}. {sid:<12} {group:<7} {nb.relative_to(ROOT)}")
         return
-    build_flow()(steps, kernel=args.kernel, timeout_s=args.timeout)
+    if args.serve_monitoring:
+        # long-running: keeps this process up and starts notebook 03 on schedule; each run appends one entry to
+        # reports/nb3_results/drift_history.jsonl, building the months of monitoring evidence the roadmap needs
+        build_flow().serve(
+            name="fraudshield-monthly-drift-monitor",
+            cron=args.cron,
+            parameters={"steps": as_params(select(plan(), None, "03")), "kernel": args.kernel},
+            tags=["fraudshield", "monitoring"],
+        )
+        return
+    build_flow()(as_params(steps), kernel=args.kernel, timeout_s=args.timeout)
 
 
 if __name__ == "__main__":

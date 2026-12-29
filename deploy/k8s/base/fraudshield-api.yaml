@@ -35,7 +35,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: fraudshield-api
-          image: ghcr.io/rnanda19/fraudshield-api:1.1.0
+          image: ghcr.io/rnanda19/fraudshield-api:1.2.0
           imagePullPolicy: IfNotPresent
           ports:
             - {name: http, containerPort: 8000}
@@ -43,11 +43,14 @@ spec:
             - name: FRAUDSHIELD_API_KEY
               valueFrom:
                 secretKeyRef: {name: fraudshield-api-key, key: FRAUDSHIELD_API_KEY, optional: true}
+            - name: FRAUDSHIELD_API_KEYS  # named, rotatable keys: "client-a:key1,client-b:key2"
+              valueFrom:
+                secretKeyRef: {name: fraudshield-api-key, key: FRAUDSHIELD_API_KEYS, optional: true}
           resources:
             requests: {cpu: 250m, memory: 384Mi}
             limits: {cpu: "1", memory: 1Gi}
           readinessProbe:
-            httpGet: {path: /health, port: http}
+            httpGet: {path: /ready, port: http}  # 503 until the fingerprint-verified model is loaded
             initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:

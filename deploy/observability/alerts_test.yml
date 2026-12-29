@@ -1,0 +1,49 @@
+# promtool test rules deploy/observability/alerts_test.yml  - unit tests for the alert rules
+rule_files: [alerts.yml]
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'up{job="fraudshield",instance="api:8000"}'
+        values: "0x8"
+    alert_rule_test:
+      - {eval_time: 2m, alertname: ScoringServiceDown, exp_alerts: [{exp_labels: {severity: critical, job: fraudshield, instance: "api:8000"}, exp_annotations: {summary: "api:8000 is not answering", description: "Prometheus could not scrape the fraud scoring API for 1 minute. Transactions are not being scored."}}]}
+  - interval: 15s
+    input_series:
+      - series: 'fs_model_loaded{instance="api:8000",model_version="v1"}'
+        values: "0x8"
+      - series: 'fs_model_integrity_failures_total{instance="api:8000"}'
+        values: "0 1 1 1 1 1 1 1 1"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ModelNotLoaded
+        exp_alerts:
+          - exp_labels: {severity: critical, instance: "api:8000"}
+            exp_annotations: {summary: "api:8000 is running without a model", description: "Scoring answers 503. Check the startup log for 'MODEL NOT LOADED' (docs/RUNBOOK.md)."}
+      - eval_time: 2m
+        alertname: ModelIntegrityFailure
+        exp_alerts:
+          - exp_labels: {severity: critical, instance: "api:8000"}
+            exp_annotations: {summary: "A model file failed its SHA-256 fingerprint check", description: "Treat as a security incident: the deployed model file is not the released one (docs/RUNBOOK.md)."}
+  - interval: 1m
+    input_series:
+      # healthy flag rate 0.2% (validated 0.21%): no alert
+      - series: 'fs_decisions_total{decision="FLAG"}'
+        values: "0+2x60"
+      - series: 'fs_decisions_total{decision="PASS"}'
+        values: "0+998x60"
+    alert_rule_test:
+      - {eval_time: 60m, alertname: FlagRateDrift, exp_alerts: []}
+  - interval: 1m
+    input_series:
+      # 3% flagged for an hour: drift alert
+      - series: 'fs_decisions_total{decision="FLAG"}'
+        values: "0+30x70"
+      - series: 'fs_decisions_total{decision="PASS"}'
+        values: "0+970x70"
+    alert_rule_test:
+      - eval_time: 65m
+        alertname: FlagRateDrift
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: "Fraud flag rate 3% - more than 5x the validated 0.21%", description: "Check the drift monitor (notebook 03) before trusting further decisions."}
