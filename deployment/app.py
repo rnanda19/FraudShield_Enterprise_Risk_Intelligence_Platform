@@ -12,8 +12,8 @@ Design (each choice is real, none decorative):
     the new one, redeploying, then removing the old one. /health and /metrics stay open for probes and Prometheus.
   - A per-client rate limit (token bucket) answers 429 with Retry-After, so the limit also holds on Docker Compose
     and Render, not only behind the Kubernetes ingress.
-  - Logs are one JSON object per line with a request id (X-Request-ID is accepted and returned) and a one-way client
-    reference; raw feature values and anything derived from the key configuration are never logged.
+  - Logs are one JSON object per line with a request id (X-Request-ID is accepted and returned); raw feature values
+    and anything derived from the key configuration are never logged (per-client counts live in the metrics).
   - OpenTelemetry traces are exported when OTEL_EXPORTER_OTLP_ENDPOINT is set.
 
 Run locally:
@@ -112,12 +112,6 @@ def _client_for(supplied: str) -> Optional[str]:
         if hmac.compare_digest(supplied.encode(), key.encode()):
             match = name
     return match
-
-
-def _client_ref(name: str) -> str:
-    """Log label for a client: the first 10 hex digits of SHA-256(client name). Client names are derived from the
-    key configuration, so logs carry this one-way reference; metrics carry the readable name."""
-    return "c-" + hashlib.sha256(name.encode()).hexdigest()[:10]
 
 
 # --------------------------------------------------------------------------------------------- rate limit
@@ -336,7 +330,7 @@ async def gateway(request: Request, call_next):
             logging.INFO,
             "request",
             request_id=request_id,
-            client_ref=_client_ref(client),
+            authenticated=bool(API_KEYS),
             route=route,
             status=response.status_code,
             ms=round(elapsed * 1000, 3),
