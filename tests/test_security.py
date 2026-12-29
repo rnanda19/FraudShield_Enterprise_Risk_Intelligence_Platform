@@ -38,7 +38,11 @@ def test_tampered_model_is_refused(monkeypatch, tmp_path):
     mod = _app(monkeypatch, "fs_tampered", MODEL_PATH=bad)
     with TestClient(mod.app) as c:
         h = c.get("/health").json()
-        assert h["status"] == "degraded" and "fingerprint mismatch" in h["model_load_error"]
+        assert (
+            h["status"] == "degraded"
+            and "fingerprint mismatch" in h["model_load_error"]
+            and "/" not in h["model_load_error"]
+        )
         assert c.post("/score", json={"features": FEATS}).status_code == 503
         assert c.get("/ready").status_code == 503  # Kubernetes takes the pod out of the Service
         assert "fs_model_integrity_failures_total 1.0" in c.get("/metrics").text

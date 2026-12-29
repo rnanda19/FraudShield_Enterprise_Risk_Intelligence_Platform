@@ -8,6 +8,10 @@ name: Deploy
 #   FRAUDSHIELD_SMOKE_KEY                        an API key the smoke test may use on staging and production
 #   RENDER_DEPLOY_HOOK_URL                       Render "Deploy Hook" of the fraudshield-api service
 # Variables: STAGING_URL, PRODUCTION_URL, RENDER_URL  (public HTTPS addresses used by the smoke test)
+#
+# Trust: this workflow never checks out or runs code from the release tag. The smoke test runs from the default
+# branch (protected, reviewed), and the Kubernetes manifests are the digest-pinned assets the Release workflow
+# attached to the release - so the deployed image is the signed one, whatever the tag contains.
 on:
   workflow_run:
     workflows: [Release]
@@ -28,7 +32,10 @@ concurrency:
 jobs:
   resolve:
     name: Which release
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.t.outputs.tag }}
@@ -48,8 +55,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: staging
     steps:
-      - uses: actions/checkout@v7
-        with: {ref: "${{ needs.resolve.outputs.tag }}"}
+      - uses: actions/checkout@v7  # default branch: the trusted smoke-test script, not the tag's code
+        with: {persist-credentials: false}
       - name: Deploy the digest-pinned staging bundle from the release
         id: deploy
         env:
@@ -77,8 +84,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@v7
-        with: {ref: "${{ needs.resolve.outputs.tag }}"}
+      - uses: actions/checkout@v7  # default branch: the trusted smoke-test script, not the tag's code
+        with: {persist-credentials: false}
       - name: Deploy the digest-pinned production bundle from the release
         id: deploy
         env:
@@ -115,8 +122,8 @@ jobs:
     needs: resolve
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-        with: {ref: "${{ needs.resolve.outputs.tag }}"}
+      - uses: actions/checkout@v7  # default branch: the trusted smoke-test script, not the tag's code
+        with: {persist-credentials: false}
       - name: Trigger the Render deploy and wait for the new version
         id: deploy
         env:

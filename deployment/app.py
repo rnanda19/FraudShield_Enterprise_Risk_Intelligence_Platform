@@ -195,7 +195,19 @@ def load_verified_model(path: str) -> Any:
 
 
 _model: Any = None
-_model_load_error: Optional[str] = None
+_model_load_error: Optional[str] = None  # short public reason; the full error goes to the log only
+
+
+def _public_reason(exc: Exception) -> str:
+    """What /health, /ready and a 503 may say about a load failure - never paths or stack details."""
+    text = str(exc)
+    if isinstance(exc, FileNotFoundError):
+        return "model file not found"
+    if "fingerprint mismatch" in text:
+        return "model fingerprint mismatch - file refused"
+    if "no fingerprint" in text:
+        return "no fingerprint for the model file - refused"
+    return "model could not be loaded"
 
 
 def _setup_tracing(app: FastAPI) -> bool:
@@ -230,13 +242,13 @@ async def lifespan(_app: FastAPI):
         MODEL_LOADED.labels(MODEL_VERSION).set(1)
         _log(logging.INFO, "model loaded", path=Path(MODEL_PATH).name, model_version=MODEL_VERSION)
     except Exception as exc:  # noqa: BLE001 - startup must report, not crash silently
-        _model, _model_load_error = None, str(exc)
+        _model, _model_load_error = None, _public_reason(exc)
         MODEL_LOADED.labels(MODEL_VERSION).set(0)
-        _log(logging.ERROR, "MODEL NOT LOADED", error=str(exc))
+        _log(logging.ERROR, "MODEL NOT LOADED", reason=_model_load_error, error=str(exc))
     if not API_KEYS:
         _log(logging.WARNING, "no API key configured - scoring endpoints are open (local development only)")
     else:
-        _log(logging.INFO, "API keys configured", clients=sorted(API_KEYS))
+        _log(logging.INFO, "API keys configured", client_count=len(API_KEYS))
     yield
 
 
