@@ -21,3 +21,11 @@ notebooks/nb1_results/
 # line — committing it un-tracked risks a rejected push or a bloated repo.
 data/raw/creditcard.csv
 data/raw/*.csv
+
+# Local run outputs of the operations layer
+mlops/mlruns/
+mlops/mlflow.db
+orchestration/runs/
+.mypy_cache/
+.pytest_cache/
+.env

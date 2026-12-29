@@ -38,7 +38,7 @@
     }
   },
   "concentration_summary": {
-    "source_file": "C:\\Users\\rnand\\Downloads\\Fraud_Detection_Platform\\Fraud_Detection_Platform_repo_only\\reports\\nb2_results\\concentration_report.csv",
+    "source_file": "reports/nb2_results/concentration_report.csv",
     "n_segments": 120,
     "max_false_positive_rate": 0.0036630036630036,
     "max_false_negative_rate": 0.0,

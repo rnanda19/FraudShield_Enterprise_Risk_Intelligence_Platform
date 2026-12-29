@@ -1,6 +1,6 @@
 # Render Blueprint for FraudShield's real-time scoring API.
-# Builds deployment/Dockerfile with build context deployment/ (matches the
-# same Dockerfile CI already verifies via docker-build-verify.yml), so this
+# Builds deployment/Dockerfile with build context deployment/ (the same
+# Dockerfile CI builds and health-checks), so this
 # deploys the exact image that's already been build- and smoke-tested --
 # nothing Render-specific is invented here.
 #
@@ -21,4 +21,6 @@ services:
       - key: MODEL_VERSION
         value: fraudshield-catboost-v1.0.0
       - key: DECISION_THRESHOLD
-        value: "0.0443"
+        value: "0.04430724903309097"
+      - key: FRAUDSHIELD_API_KEY
+        generateValue: true   # Render creates a random key; read it in the dashboard and send it as X-API-Key

@@ -47,11 +47,11 @@ RANDOM_SEED = 42
 
 @dataclass
 class PerturbationSensitivityResult:
-    perturbation_type: str          # "amount" or "time"
-    perturbation_value: float       # e.g. -0.20 for a 20% amount cut, or +6 for a 6-hour time shift
+    perturbation_type: str  # "amount" or "time"
+    perturbation_value: float  # e.g. -0.20 for a 20% amount cut, or +6 for a 6-hour time shift
     n_fraud_originally_caught: int
     n_fraud_still_caught_after: int
-    fraud_evasion_rate: float       # (originally_caught - still_caught) / originally_caught
+    fraud_evasion_rate: float  # (originally_caught - still_caught) / originally_caught
 
 
 @dataclass
@@ -107,12 +107,15 @@ def perturbation_sensitivity_test(
             X_pert.loc[originally_caught_mask, amount_col] * (1.0 + frac)
         ).clip(lower=0.0)
         new_scores = score_fn(X_pert)
-        still_caught = int((new_scores[originally_caught_mask.values] >= threshold).sum()) \
-            if hasattr(originally_caught_mask, "values") else int((new_scores[originally_caught_mask] >= threshold).sum())
+        still_caught = (
+            int((new_scores[originally_caught_mask.values] >= threshold).sum())
+            if hasattr(originally_caught_mask, "values")
+            else int((new_scores[originally_caught_mask] >= threshold).sum())
+        )
         evasion_rate = (n_originally_caught - still_caught) / n_originally_caught
-        results.append(PerturbationSensitivityResult(
-            "amount", frac, n_originally_caught, still_caught, evasion_rate
-        ))
+        results.append(
+            PerturbationSensitivityResult("amount", frac, n_originally_caught, still_caught, evasion_rate)
+        )
 
     for hrs in time_shift_hours:
         X_pert = X_fraud.copy()
@@ -120,12 +123,15 @@ def perturbation_sensitivity_test(
             X_pert.loc[originally_caught_mask, time_col] + hrs * seconds_per_hour
         ).clip(lower=0.0)
         new_scores = score_fn(X_pert)
-        still_caught = int((new_scores[originally_caught_mask.values] >= threshold).sum()) \
-            if hasattr(originally_caught_mask, "values") else int((new_scores[originally_caught_mask] >= threshold).sum())
+        still_caught = (
+            int((new_scores[originally_caught_mask.values] >= threshold).sum())
+            if hasattr(originally_caught_mask, "values")
+            else int((new_scores[originally_caught_mask] >= threshold).sum())
+        )
         evasion_rate = (n_originally_caught - still_caught) / n_originally_caught
-        results.append(PerturbationSensitivityResult(
-            "time", hrs, n_originally_caught, still_caught, evasion_rate
-        ))
+        results.append(
+            PerturbationSensitivityResult("time", hrs, n_originally_caught, still_caught, evasion_rate)
+        )
 
     return results
 
@@ -156,8 +162,15 @@ def boundary_search_attack(
     caught = X_fraud[base_scores >= threshold].copy()
     n_tested = len(caught)
     if n_tested == 0:
-        return BoundarySearchResult(0, 0, 0.0, None, step_pct, max_amount_change_pct_budget,
-                                     pd.DataFrame(columns=["evaded", "amount_change_pct_used"]))
+        return BoundarySearchResult(
+            0,
+            0,
+            0.0,
+            None,
+            step_pct,
+            max_amount_change_pct_budget,
+            pd.DataFrame(columns=["evaded", "amount_change_pct_used"]),
+        )
 
     detail_rows = []
     for idx, row in caught.iterrows():
@@ -173,18 +186,21 @@ def boundary_search_attack(
             if score < threshold:
                 evaded = True
                 break
-        detail_rows.append({
-            "index": idx,
-            "evaded": evaded,
-            "amount_change_pct_used": cum_reduction if evaded else None,
-        })
+        detail_rows.append(
+            {
+                "index": idx,
+                "evaded": evaded,
+                "amount_change_pct_used": cum_reduction if evaded else None,
+            }
+        )
 
     detail_df = pd.DataFrame(detail_rows)
     n_evadable = int(detail_df["evaded"].sum())
     evasion_rate = n_evadable / n_tested
     median_change = (
         float(detail_df.loc[detail_df["evaded"], "amount_change_pct_used"].median())
-        if n_evadable > 0 else None
+        if n_evadable > 0
+        else None
     )
 
     return BoundarySearchResult(
@@ -198,28 +214,35 @@ def boundary_search_attack(
     )
 
 
-def print_report(sens_results: list[PerturbationSensitivityResult], boundary_result: BoundarySearchResult) -> None:
+def print_report(
+    sens_results: list[PerturbationSensitivityResult], boundary_result: BoundarySearchResult
+) -> None:
     """Prints the real results in a form you can paste directly into Section 19 as evidence."""
     print("=" * 70)
     print("ADVERSARIAL ROBUSTNESS — PERTURBATION SENSITIVITY (real, from your model)")
     print("=" * 70)
     for r in sens_results:
-        print(f"  [{r.perturbation_type:6s} {r.perturbation_value:+.2f}] "
-              f"caught before={r.n_fraud_originally_caught}, "
-              f"caught after={r.n_fraud_still_caught_after}, "
-              f"evasion_rate={r.fraud_evasion_rate:.2%}")
+        print(
+            f"  [{r.perturbation_type:6s} {r.perturbation_value:+.2f}] "
+            f"caught before={r.n_fraud_originally_caught}, "
+            f"caught after={r.n_fraud_still_caught_after}, "
+            f"evasion_rate={r.fraud_evasion_rate:.2%}"
+        )
 
     print("=" * 70)
     print("ADVERSARIAL ROBUSTNESS — GREEDY BOUNDARY-SEARCH ATTACK (real, from your model)")
     print("=" * 70)
     print(f"  Fraud cases tested (currently caught): {boundary_result.n_fraud_cases_tested}")
-    print(f"  Evadable within {boundary_result.max_amount_change_pct_budget:.0%} amount-cut budget: "
-          f"{boundary_result.n_evadable_within_budget} "
-          f"({boundary_result.evasion_rate_within_budget:.2%})")
+    print(
+        f"  Evadable within {boundary_result.max_amount_change_pct_budget:.0%} amount-cut budget: "
+        f"{boundary_result.n_evadable_within_budget} "
+        f"({boundary_result.evasion_rate_within_budget:.2%})"
+    )
     if boundary_result.median_amount_change_pct_for_evasion is not None:
-        print(f"  Median amount-cut needed to evade: "
-              f"{boundary_result.median_amount_change_pct_for_evasion:.2%}")
+        print(
+            f"  Median amount-cut needed to evade: "
+            f"{boundary_result.median_amount_change_pct_for_evasion:.2%}"
+        )
     else:
         print("  No evadable cases found within budget.")
-    print("\nThis is your real, honest adversarial-robustness evidence for Section 19 — "
-          "not an estimate.")
+    print("\nThis is your real, honest adversarial-robustness evidence for Section 19 — " "not an estimate.")

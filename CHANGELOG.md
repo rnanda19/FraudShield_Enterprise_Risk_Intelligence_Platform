@@ -1,9 +1,29 @@
 # Changelog
 
-All notable changes to this project, in build order. Dates are the real session dates this work was done. This project does not use semantic-version tags per notebook — each entry is a real, verified milestone.
+All notable changes, newest first. Releases follow semantic versioning from 1.1.0; the notebook entries below record
+the original build, one verified milestone each.
+
+## 1.1.0 - 2026-12-29 - platform release
+- **Scoring API hardened:** API key (constant-time check), exact SHAP explanations per decision, batch scoring
+  (up to 1,000), input validation, Prometheus `/metrics`, model-missing degraded mode.
+- **Platform layer:** full-stack `docker-compose.yml` (API, Prometheus, Grafana), Kubernetes with Kustomize (HPA 2-10,
+  PodDisruptionBudget, default-deny NetworkPolicy, TLS ingress with rate limit), five Prometheus alert rules,
+  an eight-panel Grafana dashboard.
+- **MLOps and AI agents:** MLflow registration with a governance-driven alias, a Prefect flow over all 13
+  notebooks, and an MCP server with nine read-only tools.
+- **Tests on the real champion model** (training-serving consistency, SHAP additivity, threshold optimality,
+  adversarial perturbation) replace the synthetic smoke tests; 21 tests.
+- **CI/CD and supply chain:** lint, type-check, tests on Python 3.11/3.12, container health check, Kubernetes and
+  Prometheus validation, CodeQL, pip-audit, Trivy, SBOM, dependency review, OpenSSF Scorecard, signed release image
+  with SLSA provenance, grouped Dependabot.
+- **Website:** live results and every report on GitHub Pages, generated from the saved results (`scripts/build_site.py`);
+  zoomable architecture view.
+- **Corrections:** the README now shows the notebooks' current results (precision 69.5%, recall 82.9%, savings
+  €199,995.35 ≈ $231.8K, p99 latency 0.97 ms); the model screen had 5 models, not 6; local file paths removed from
+  notebooks and reports.
 
 ## NB1 — Full Analysis (2026-09-13)
-Real end-to-end execution against the full 284,807-row dataset: EDA, imbalance-strategy comparison, Stage A 6-model screening, Stage B 5-fold CV, temporal-split validation, cost-optimal threshold search, SHAP, financial impact. Champion: CatBoost (CV PR-AUC 0.8482, temporal PR-AUC 0.7692). Delivered as executed notebook + Word report + Excel workbook + HTML dashboard.
+Real end-to-end execution against the full 284,807-row dataset: EDA, imbalance-strategy comparison, Stage A 5-model screening, Stage B 5-fold CV, temporal-split validation, cost-optimal threshold search, SHAP, financial impact. Champion: CatBoost (CV PR-AUC 0.8482, temporal PR-AUC 0.7692). Delivered as executed notebook + Word report + Excel workbook + HTML dashboard.
 
 ## NB2 — Validation, Robustness & Deployment Readiness
 Two-gate structural/concentration validation, drift-monitoring baseline, adversarial robustness test (perturbation + greedy boundary-search), real model card.
@@ -12,7 +32,7 @@ Two-gate structural/concentration validation, drift-monitoring baseline, adversa
 Reusable `run_monitoring_check()`; appends one real timestamped entry per run to `reports/nb3_results/drift_history.jsonl` — never overwritten.
 
 ## NB4 — Serving Consistency & Latency SLA
-Runs the real, unmodified `deployment/app.py` in-process via FastAPI TestClient. Real result: exact 0.0 prediction drift across 500 real rows; server-reported P50/P95/P99 latency 0.27/0.34/0.38 ms.
+Runs the real, unmodified `deployment/app.py` in-process via FastAPI TestClient. Real result: exact 0.0 prediction drift across 500 real rows; server-reported P50/P95/P99 latency 0.50/0.82/0.97 ms (latest run).
 
 ## NB5 — Deepened Stress Testing
 3-tier named scenario ladder, vectorized 7×15 scenario grid, reverse stress test, Amount-shock re-scoring of the real trained model.

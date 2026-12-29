@@ -4,7 +4,7 @@ The real, generated model card for this project's champion model lives at [`repo
 
 **Quick facts** (see the real card for full detail, limitations, and intended use):
 
-- Model: CatBoost, champion of a 6-model Stage A screen
+- Model: CatBoost, champion of a 5-model Stage A screen
 - CV PR-AUC: 0.8482 (95% bootstrap CI 0.8162–0.8784)
 - Temporal-split PR-AUC: 0.7692
 - Operating threshold: 0.0443 (cost-optimal)

@@ -1,0 +1,84 @@
+name: Security
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1"   # weekly, Monday 03:17 UTC: new advisories appear without code changes
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # CodeQL (Python and GitHub Actions) runs through GitHub's code-scanning default setup on this repository, which
+  # rejects a second, workflow-based CodeQL analysis - so it is not repeated here.
+
+  dependencies:
+    name: Python dependency audit (pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit
+      - name: Audit every requirements file (platform, operations and the API image)
+        # Accepted, no fixed release yet - reviewed 2026-12-29, see SECURITY.md "Accepted advisories":
+        #   CVE-2026-92786 lightgbm: only exploitable through a crafted model file; lightgbm is a screened challenger
+        #                  in notebook 01 only - it is not in the API image and loads no outside model files.
+        #   CVE-2026-137940 pillow (indirect, via matplotlib/reportlab): ImageMath is never called; the API never
+        #                  reads images.
+        env:
+          ACCEPTED: --ignore-vuln CVE-2026-92786 --ignore-vuln CVE-2026-137940
+        run: |
+          for f in requirements.txt requirements-ops.txt deployment/requirements-api.txt; do
+            echo "::group::$f"; pip-audit --progress-spinner off $ACCEPTED -r "$f"; echo "::endgroup::"
+          done
+
+  trivy:
+    name: Trivy (vulnerabilities, secrets, misconfiguration)
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0 (pinned by commit)
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: sarif
+          output: trivy.sarif
+          skip-dirs: data,publish_drafts
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: trivy.sarif
+          category: trivy
+
+  sbom:
+    name: Software bill of materials (CycloneDX)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          artifact-name: sbom-repository.cdx.json
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure

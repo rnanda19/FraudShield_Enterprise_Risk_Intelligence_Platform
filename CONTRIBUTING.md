@@ -14,9 +14,14 @@ This repo follows a small set of non-negotiable rules carried across every noteb
 
 ## Before opening a PR
 
-- Run `python scripts/check_notebook_syntax.py` — validates every notebook under `notebooks/` parses and its code cell is syntactically valid Python.
-- Run `pytest tests/test_app_smoke.py -v` and `python tests/_smoke_test.py` — both use synthetic data only and check code correctness, not project results.
-- If you touched `src/`, make sure every notebook that imports the changed module still runs end-to-end on the real dataset before merging (CI only checks syntax, not real-data correctness — that verification is manual, per this project's standing execution-boundary rule).
+- Run `make check` (or the commands inside it): black, isort, flake8, mypy, the test suite, the notebook syntax check
+  and `python scripts/build_site.py --check`.
+- The tests score the **real champion model** in `deployment/model/` and read the notebooks' saved results, so a change
+  that moves a reported number shows up as a failing test.
+- If you touched `src/` or a notebook, re-run the affected notebooks end-to-end on the real dataset
+  (`python orchestration/pipeline_flow.py --from 01`) and then `python scripts/build_site.py`, so the reports, the
+  README and the website keep showing the same numbers. CI checks syntax and the saved results, not a fresh real-data
+  run.
 
 ## Style
 

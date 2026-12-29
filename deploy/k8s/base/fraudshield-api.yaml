@@ -1,0 +1,101 @@
+# FraudShield fraud-scoring API (CatBoost champion, cost-optimal threshold baked into the image)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraudshield-api
+  labels:
+    app.kubernetes.io/name: fraudshield-api
+    app.kubernetes.io/part-of: fraudshield
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fraudshield-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fraudshield-api
+        app.kubernetes.io/part-of: fraudshield
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: /metrics
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: fraudshield-api
+          image: ghcr.io/rnanda19/fraudshield-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8000}
+          env:
+            - name: FRAUDSHIELD_API_KEY
+              valueFrom:
+                secretKeyRef: {name: fraudshield-api-key, key: FRAUDSHIELD_API_KEY, optional: true}
+          resources:
+            requests: {cpu: 250m, memory: 384Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            failureThreshold: 30
+            periodSeconds: 2
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fraudshield-api
+  labels:
+    app.kubernetes.io/name: fraudshield-api
+spec:
+  selector:
+    app.kubernetes.io/name: fraudshield-api
+  ports:
+    - {name: http, port: 8000, targetPort: http}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: fraudshield-api
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: fraudshield-api}
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 65}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: fraudshield-api
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fraudshield-api

@@ -17,9 +17,9 @@ This goes beyond a standard classification exercise on the Credit Card Fraud Det
 | Champion model | CatBoost |
 | CV PR-AUC (bootstrap 95% CI) | 0.8482 (0.8162–0.8784) |
 | Temporal-split PR-AUC | 0.7692 |
-| Precision / Recall @ cost-optimal threshold (0.0443) | 69.64% / 82.52% |
+| Precision / Recall @ cost-optimal threshold (0.0443) | 69.51% / 82.93% |
 | vs. external published RF benchmark (0.9996/0.9333/0.7467/0.8296) | Flagged for investigation — precision gap of -0.237, disclosed rather than smoothed over |
-| Real savings vs. no-model baseline | €199,450.76 (≈ $231,203.32) |
+| Real savings vs. no-model baseline | €199,995.35 (≈ $231,834.61; €200.0K ≈ $231.8K) |
 
 ## Honest limitations
 

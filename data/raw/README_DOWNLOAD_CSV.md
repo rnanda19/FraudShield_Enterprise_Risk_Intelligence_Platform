@@ -1,26 +1,10 @@
-# creditcard.csv is delivered separately
+# creditcard.csv is not committed
 
-Due to a 30 MB per-file upload limit in this chat, the 98 MB raw dataset
-(`creditcard.csv`) could not be bundled directly into this zip.
+The raw dataset (98 MB) stays out of git: GitHub blocks files over 100 MB, and the data has its own licence.
 
-It was delivered as split, gzip-compressed parts alongside this zip:
-`creditcard.csv.gz.part-aa`, `creditcard.csv.gz.part-ab`, ...
-
-To reassemble it into this folder:
-
-**macOS / Linux:**
-```bash
-cat creditcard.csv.gz.part-* > creditcard.csv.gz
-gunzip creditcard.csv.gz
-mv creditcard.csv Fraud_Detection_Platform/data/raw/creditcard.csv
-```
-
-**Windows (PowerShell):**
-```powershell
-cmd /c copy /b creditcard.csv.gz.part-aa+creditcard.csv.gz.part-ab+... creditcard.csv.gz
-# then use 7-Zip or a similar tool to gunzip creditcard.csv.gz
-```
-
-Alternatively, download the same dataset directly from Kaggle:
-`mlg-ulb/creditcardfraud` — it should verify to exactly 284,807 rows,
-492 fraud cases, 0.172749% fraud rate, 31 columns.
+1. Download it from Kaggle: [`mlg-ulb/creditcardfraud`](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud)
+   (Machine Learning Group, Université Libre de Bruxelles).
+2. Put `creditcard.csv` in this folder (`data/raw/creditcard.csv`), or point the notebooks at it with the
+   `FRAUDSHIELD_DATA` environment variable.
+3. Check it: exactly **284,807 rows, 492 frauds (0.172749%), 31 columns**. Notebook 01 stops with a clear message if
+   the file is missing or different.

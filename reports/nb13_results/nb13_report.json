@@ -15,7 +15,7 @@
   ],
   "html_bytes": 695616,
   "output_paths": [
-    "C:\\Users\\rnand\\Downloads\\Fraud_Detection_Platform\\Fraud_Detection_Platform_repo_only\\reports\\Fraud_Detection_WorldClass_Dashboard.html",
-    "C:\\Users\\rnand\\Downloads\\Fraud_Detection_Platform\\Fraud_Detection_Platform_repo_only\\reports\\nb13_results\\Fraud_Detection_WorldClass_Dashboard.html"
+    "reports/Fraud_Detection_WorldClass_Dashboard.html",
+    "reports/nb13_results/Fraud_Detection_WorldClass_Dashboard.html"
   ]
 }

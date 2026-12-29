@@ -40,9 +40,7 @@ class ModelCardData:
     monitoring_plan_reference: str = "See Master Playbook Section 9"
     tier: int = 1
 
-    generated_at_utc: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    generated_at_utc: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
 def render_markdown(card: ModelCardData) -> str:

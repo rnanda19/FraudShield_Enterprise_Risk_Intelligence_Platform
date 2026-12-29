@@ -45,7 +45,7 @@
     }
   },
   "inference_log": {
-    "path": "C:\\Users\\rnand\\Downloads\\Fraud_Detection_Platform\\Fraud_Detection_Platform_repo_only\\reports\\nb8_results\\inference_log_sample.jsonl",
+    "path": "reports/nb8_results/inference_log_sample.jsonl",
     "n_records": 551,
     "n_in_band_records": 51,
     "n_out_of_band_sample_records": 500,

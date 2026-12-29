@@ -1,0 +1,24 @@
+[project]
+name = "fraudshield-enterprise-risk-intelligence-platform"
+version = "1.1.0"
+description = "FraudShield - cost-aware card-fraud detection with governance, a secured scoring API and MLOps"
+requires-python = ">=3.11"
+
+[tool.black]
+line-length = 110
+target-version = ["py311", "py312"]
+
+[tool.isort]
+profile = "black"
+line_length = 110
+src_paths = ["src", "tests", "deployment"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+no_implicit_optional = true
+files = ["deployment/app.py", "agents", "mlops", "orchestration", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

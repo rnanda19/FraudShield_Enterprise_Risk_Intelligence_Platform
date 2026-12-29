@@ -1,0 +1,40 @@
+# FraudShield - scoring API with Prometheus and Grafana.
+#   docker compose up --build          (set FRAUDSHIELD_API_KEY in a .env file to require the X-API-Key header)
+#   API docs: http://localhost:8000/docs   Grafana: http://localhost:3000 (admin / admin)   Prometheus: http://localhost:9090
+name: fraudshield
+
+services:
+  fraudshield-api:
+    build: {context: ./deployment, dockerfile: Dockerfile}
+    image: fraudshield-api:1.0.0
+    restart: unless-stopped
+    environment:
+      FRAUDSHIELD_API_KEY: ${FRAUDSHIELD_API_KEY:-}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["8000:8000"]
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 1g}
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    volumes:
+      - ./deploy/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [fraudshield-api]
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./deploy/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
