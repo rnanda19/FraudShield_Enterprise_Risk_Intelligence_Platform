@@ -87,7 +87,8 @@ footer{padding:16px 28px 40px;color:var(--ink-2);font-size:12.5px;border-top:1px
   <section id="appSec" hidden><h2 id="appTitle"></h2><div class="card"><div class="tablewrap"><table class="dt" id="app"></table></div></div></section>
 </main>
 <footer id="foot"></footer>
-<script>/*__ECHARTS__*/</script>
+<!-- ECharts (Apache-2.0, see src/reporting/assets/ECHARTS_LICENSE.txt) embedded as a data URI: the report works offline -->
+<script src="data:text/javascript;base64,/*__ECHARTS_B64__*/"></script>
 <script>
 const D=/*__DATA__*/;
 const $=id=>document.getElementById(id);
