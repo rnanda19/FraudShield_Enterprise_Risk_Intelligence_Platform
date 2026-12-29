@@ -3,6 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: fraudshield-api
+  namespace: fraud-risk
   labels:
     app.kubernetes.io/name: fraudshield-api
     app.kubernetes.io/part-of: fraudshield
@@ -29,10 +30,12 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: fraudshield-api
-          image: ghcr.io/rnanda19/fraudshield-api:1.0.0
+          image: ghcr.io/rnanda19/fraudshield-api:1.1.0
           imagePullPolicy: IfNotPresent
           ports:
             - {name: http, containerPort: 8000}
@@ -68,6 +71,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: fraudshield-api
+  namespace: fraud-risk
   labels:
     app.kubernetes.io/name: fraudshield-api
 spec:
@@ -80,6 +84,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: fraudshield-api
+  namespace: fraud-risk
 spec:
   scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: fraudshield-api}
   minReplicas: 2
@@ -94,6 +99,7 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: fraudshield-api
+  namespace: fraud-risk
 spec:
   minAvailable: 1
   selector:
