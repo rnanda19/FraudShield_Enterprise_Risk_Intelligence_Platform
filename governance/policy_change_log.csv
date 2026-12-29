@@ -1,0 +1,3 @@
+change,old,new,status,evidence
+Operating threshold 0.5 -> cost-optimal,0.5,0.0443,adopted,docs/adr/0001-cost-optimal-threshold.md
+Drift-monitoring tier,1,2,"recommended, awaiting the next real monitoring run",reports/nb6_results/nb6_model_tiering_matrix.json

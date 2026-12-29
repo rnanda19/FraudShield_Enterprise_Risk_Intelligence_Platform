@@ -1,0 +1,7 @@
+check,passed
+no_nulls_anywhere,True
+amount_non_negative,True
+time_non_negative,True
+class_is_binary,True
+all_numeric_features_finite,True
+row_count_matches_expected,True

@@ -1,0 +1,9 @@
+indicator,value,note
+Gate 1 structural checks,5 / 5,"schema, nulls, binary label, no leakage"
+CV stability (fold std),0.0180,limit 0.03
+Max feature PSI,1.43,V1; drift alert raised (limit 0.25)
+Training-serving difference,0.0,API vs direct on 500 rows
+p95 latency,0.82 ms,p99 0.97 ms in-process
+Evasion within budget,0.61%,3 of 492 frauds at up to 90% amount cut
+Severe stress loss,€782.4K,≈ $907.0K; ASSUMPTION scenario
+Worst grid loss,€1.39M,"≈ $1.61M at 4x volume, 8x fraud rate"

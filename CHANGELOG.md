@@ -3,6 +3,32 @@
 All notable changes, newest first. Releases follow semantic versioning from 1.1.0; the notebook entries below record
 the original build, one verified milestone each.
 
+## 1.3.0 - 2026-12-30 - Corporate Credit Risk IQ features
+- **Per-stage layout:** FraudShield is one model, so its four pipeline stages are the units - `S1_Model_Build`
+  (notebook 01), `S2_Validation_Monitoring` (02-05), `S3_Governance` (06-09), `S4_Executive_Reporting` (10-13) - each
+  with `README.md`, `config/` (policy), `artifacts/` (summary + sources), `docs/` (stage model card), `models/`,
+  `notebooks/` and `reports/{word,excel,powerpoint,pdf,html,powerbi,charts}/`. Notebooks and saved results were not
+  moved; `PROJECT_STRUCTURE.md` documents the mapping and every old link still works.
+- **One feed -> every format** (ADR 0008): `src/reporting/feeds.py` builds one feed per stage from the saved results
+  only; `src/reporting/exec_report.py` (vendored from Corporate Credit Risk IQ, credited) renders Word, Excel (filters
+  + native charts), PowerPoint, PDF, offline interactive HTML (ECharts, filters, search, light/dark) and a Power BI
+  pack (empty `.pbix` placeholder + CSV tables + build guide). Every format prints the feed's same-truth SHA-256.
+- **Executive roll-up** in `99_Executive_Rollup/`: four `<unit>_rollup.json` feeds, the roll-up summary and the
+  roll-up in every format; a test checks the roll-up equals the stages.
+- **Documented-threshold scorecard:** 17 of 24 thresholds met (S1 3/4, S2 7/9, S3 5/9, S4 2/2). FraudShield never
+  pre-registered criteria, so each threshold is cited to the code or document that already states it and the set is
+  labelled "documented thresholds", not "frozen". Shown in the README, the site and the roll-up.
+- **Governance pack** (`governance/`): model inventory, findings register (every unmet threshold and every sign-off
+  check not Pass), evidence ledger (every report KPI -> source file), data dictionary, provenance log, policy change
+  log, correction register (the figures corrected in 1.1.0 and 1.2.1), data-quality results, pinned packages.
+- **Platform config** (`config/`): pipeline config, data contract, data-quality rules.
+- **`src/runtime/`**: WARP notebook runtime and temperature monitor, copied from Corporate (notebooks not edited or
+  re-executed).
+- **Checks:** `scripts/build_reports.py --check` in CI; `scripts/check_report_consistency.py` now also checks every
+  stage KPI in every format of its pack, the same-truth hash in each format, and roll-up = stages (0 conflicts,
+  0 problems); `tests/test_exec_reports.py` (21 tests; 53 in total). README gains "The 4 stages", the reporting workflow diagram
+  and a live-report table for every stage and format; the site gains stage cards.
+
 ## 1.2.1 - 2026-12-29 - cross-format consistency
 - `scripts/check_report_consistency.py` checks 13 KPIs across every published format (two HTML dashboards, PDF,
   PowerPoint, Excel, Word, model cards, README, website) against the notebooks' saved results; it runs in CI and in

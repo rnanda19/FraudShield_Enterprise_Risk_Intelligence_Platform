@@ -1,0 +1,61 @@
+{
+  "unit": "S3",
+  "criteria_label": "documented thresholds",
+  "note": "FraudShield never pre-registered (froze) criteria; each threshold below is already documented in the repository at 'documented_in'. Observed values live in artifacts/, not here.",
+  "criteria": [
+    {
+      "id": "S3-C1",
+      "criterion": "Data-quality gate: every check passes",
+      "threshold": "all pass",
+      "documented_in": "notebook 07"
+    },
+    {
+      "id": "S3-C2",
+      "criterion": "Duplicate-row count reproduces notebook 01",
+      "threshold": "equal",
+      "documented_in": "notebook 07"
+    },
+    {
+      "id": "S3-C3",
+      "criterion": "Every BCBS 239 principle group mapped to evidence or a disclosed limitation",
+      "threshold": "all groups",
+      "documented_in": "notebook 07"
+    },
+    {
+      "id": "S3-C4",
+      "criterion": "No prior output missing for the sign-off package",
+      "threshold": "none missing",
+      "documented_in": "notebook 09"
+    },
+    {
+      "id": "S3-C5",
+      "criterion": "Sign-off Tier 1: every check passes",
+      "threshold": "all Pass",
+      "documented_in": "docs/governance_signoff_template.md"
+    },
+    {
+      "id": "S3-C6",
+      "criterion": "Sign-off Tier 2: every check passes",
+      "threshold": "all Pass",
+      "documented_in": "docs/governance_signoff_template.md"
+    },
+    {
+      "id": "S3-C7",
+      "criterion": "Sign-off Tier 3: every check passes",
+      "threshold": "all Pass",
+      "documented_in": "docs/governance_signoff_template.md"
+    },
+    {
+      "id": "S3-C8",
+      "criterion": "Sign-off Tier 4: every check passes",
+      "threshold": "all Pass",
+      "documented_in": "docs/governance_signoff_template.md"
+    },
+    {
+      "id": "S3-C9",
+      "criterion": "Drift-monitoring tier in use equals the recommended tier",
+      "threshold": "equal",
+      "documented_in": "notebook 06 (retroactive finding)"
+    }
+  ]
+}

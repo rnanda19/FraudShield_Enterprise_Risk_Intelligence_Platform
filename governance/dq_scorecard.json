@@ -1,0 +1,9 @@
+{
+  "rules": 6,
+  "passed": 6,
+  "all_passed": true,
+  "duplicate_rows": 1081,
+  "duplicate_rate": 0.00379555277784605,
+  "run_utc": "2026-09-13T16:58:09.232858+00:00",
+  "source": "reports/nb7_results/nb7_bcbs239_report.json"
+}

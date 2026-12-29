@@ -1,0 +1,19 @@
+{
+  "unit": "S4",
+  "criteria_label": "documented thresholds",
+  "note": "FraudShield never pre-registered (froze) criteria; each threshold below is already documented in the repository at 'documented_in'. Observed values live in artifacts/, not here.",
+  "criteria": [
+    {
+      "id": "S4-C1",
+      "criterion": "Command Center reads every upstream result set (notebooks 01-09)",
+      "threshold": "all 9 present",
+      "documented_in": "README.md (a missing prerequisite stops the pipeline)"
+    },
+    {
+      "id": "S4-C2",
+      "criterion": "Every original executive deliverable is published",
+      "threshold": "all 6 files",
+      "documented_in": "README.md (Executive reporting outputs)"
+    }
+  ]
+}

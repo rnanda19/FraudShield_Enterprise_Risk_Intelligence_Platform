@@ -1,0 +1,103 @@
+{
+  "unit": "S1",
+  "folder": "S1_Model_Build",
+  "title": "FraudShield S1 - Model build",
+  "verdict": "CHAMPION SELECTED - benchmark precision difference open",
+  "criteria_met": 3,
+  "criteria_total": 4,
+  "criteria_label": "documented thresholds",
+  "kpis": [
+    {
+      "label": "Champion model",
+      "value": "CatBoost",
+      "note": "best of 5 models screened",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "CV PR-AUC",
+      "value": "0.848",
+      "note": "5-fold; 95% interval 0.816 to 0.878",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Out-of-time PR-AUC",
+      "value": "0.769",
+      "note": "earlier train, later test - disclosed",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Precision",
+      "value": "69.5%",
+      "note": "179 false alarms in 284,807",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Recall",
+      "value": "82.9%",
+      "note": "408 of 492 frauds caught",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Cost-optimal threshold",
+      "value": "0.0443",
+      "note": "minimises missed-fraud plus false-alarm cost",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Savings vs no model",
+      "value": "€200.0K",
+      "note": "≈ $231.8K",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Fraud cost cut",
+      "value": "75.4%",
+      "note": "vs no model; 10.8% below the 0.5 threshold",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "S1-C1",
+      "criterion": "Champion has the best mean cross-validated PR-AUC of the Stage B finalists",
+      "threshold": "highest mean of 5 folds",
+      "observed": "CatBoost 0.8482 vs RandomForest 0.8448",
+      "status": "Pass",
+      "documented_in": "docs/adr/0002-champion-by-cross-validation-with-out-of-time-disclosure.md",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "id": "S1-C2",
+      "criterion": "Cost-optimal threshold costs less than the naive 0.5 threshold",
+      "threshold": "total cost below the 0.5 threshold's",
+      "observed": "€65.2K vs €73.0K",
+      "status": "Pass",
+      "documented_in": "docs/adr/0001-cost-optimal-threshold.md",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "id": "S1-C3",
+      "criterion": "Precision within 0.15 of the external reference benchmark",
+      "threshold": "|difference| <= 0.15",
+      "observed": "-0.238 (reference 0.9333)",
+      "status": "Fail",
+      "documented_in": "src/model_benchmark.py (investigate_flag rule)",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "id": "S1-C4",
+      "criterion": "Recall within 0.15 of the external reference benchmark",
+      "threshold": "|difference| <= 0.15",
+      "observed": "+0.083 (reference 0.7467)",
+      "status": "Pass",
+      "documented_in": "src/model_benchmark.py (investigate_flag rule)",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    }
+  ],
+  "same_truth_sha256": "02554992c032095be21f7b64dd92ae03b47be4f258994d7ff5848efa05bd4f68",
+  "report": "https://rnanda19.github.io/FraudShield_Enterprise_Risk_Intelligence_Platform/S1_Model_Build/reports/html/S1_Executive_Report.html",
+  "headline": "CatBoost won a 5-model screen and 5-fold cross-validation (CV PR-AUC 0.848; out-of-time PR-AUC 0.769). At the cost-optimal threshold 0.0443 it catches 408 of 492 frauds with 179 false alarms (precision 69.5%, recall 82.9%); savings vs no model €200.0K ≈ $231.8K.",
+  "sources": [
+    "reports/nb1_results/nb1_final_results.json"
+  ]
+}

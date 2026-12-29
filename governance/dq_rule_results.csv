@@ -1,0 +1,7 @@
+rule,passed,rows,run_utc,evidence
+no_nulls_anywhere,True,284807,2026-09-13T16:58:09.232858+00:00,reports/nb7_results/nb7_bcbs239_report.json
+amount_non_negative,True,284807,2026-09-13T16:58:09.232858+00:00,reports/nb7_results/nb7_bcbs239_report.json
+time_non_negative,True,284807,2026-09-13T16:58:09.232858+00:00,reports/nb7_results/nb7_bcbs239_report.json
+class_is_binary,True,284807,2026-09-13T16:58:09.232858+00:00,reports/nb7_results/nb7_bcbs239_report.json
+all_numeric_features_finite,True,284807,2026-09-13T16:58:09.232858+00:00,reports/nb7_results/nb7_bcbs239_report.json
+row_count_matches_expected,True,284807,2026-09-13T16:58:09.232858+00:00,reports/nb7_results/nb7_bcbs239_report.json

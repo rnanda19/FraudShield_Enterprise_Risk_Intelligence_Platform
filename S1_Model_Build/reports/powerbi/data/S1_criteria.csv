@@ -1,0 +1,5 @@
+id,criterion,threshold,observed,status,documented in
+S1-C1,Champion has the best mean cross-validated PR-AUC of the Stage B finalists,highest mean of 5 folds,CatBoost 0.8482 vs RandomForest 0.8448,Pass,docs/adr/0002-champion-by-cross-validation-with-out-of-time-disclosure.md
+S1-C2,Cost-optimal threshold costs less than the naive 0.5 threshold,total cost below the 0.5 threshold's,€65.2K vs €73.0K,Pass,docs/adr/0001-cost-optimal-threshold.md
+S1-C3,Precision within 0.15 of the external reference benchmark,|difference| <= 0.15,-0.238 (reference 0.9333),Fail,src/model_benchmark.py (investigate_flag rule)
+S1-C4,Recall within 0.15 of the external reference benchmark,|difference| <= 0.15,+0.083 (reference 0.7467),Pass,src/model_benchmark.py (investigate_flag rule)

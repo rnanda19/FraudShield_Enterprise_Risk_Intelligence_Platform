@@ -1,0 +1,9 @@
+item,detail
+Dataset,"Credit Card Fraud Detection, Kaggle mlg-ulb/creditcardfraud (Machine Learning Group, ULB)"
+Rows,"284,807 transactions; 492 frauds (0.1727%)"
+Features,"Time, Amount and V1-V28 (principal components - the original fields are not published)"
+Period,Two days of September 2013 (about 48 hours) - the drift checks compare early vs late windows
+Money,"EUR, converted at 1.1592 USD per EUR (ECB euro foreign exchange reference rate, 2026-09-11 fixing )"
+Costs,Missed-fraud cost 4.41 x amount (LexisNexis); false-alarm cost 9.2% of amount (Aite-Novarica/Statista)
+Source of truth,Notebook saved results in reports/nbN_results/ - every figure here is read from them
+Not committed,The raw creditcard.csv (98 MB); see data/raw/README_DOWNLOAD_CSV.md

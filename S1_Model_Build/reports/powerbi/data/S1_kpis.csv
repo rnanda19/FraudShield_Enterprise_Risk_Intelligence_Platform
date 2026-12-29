@@ -1,0 +1,9 @@
+indicator,value,note
+Champion model,CatBoost,best of 5 models screened
+CV PR-AUC,0.848,5-fold; 95% interval 0.816 to 0.878
+Out-of-time PR-AUC,0.769,"earlier train, later test - disclosed"
+Precision,69.5%,"179 false alarms in 284,807"
+Recall,82.9%,408 of 492 frauds caught
+Cost-optimal threshold,0.0443,minimises missed-fraud plus false-alarm cost
+Savings vs no model,€200.0K,≈ $231.8K
+Fraud cost cut,75.4%,vs no model; 10.8% below the 0.5 threshold

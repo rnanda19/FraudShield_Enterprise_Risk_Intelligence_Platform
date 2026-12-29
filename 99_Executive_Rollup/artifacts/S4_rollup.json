@@ -1,0 +1,63 @@
+{
+  "unit": "S4",
+  "folder": "S4_Executive_Reporting",
+  "title": "FraudShield S4 - Executive reporting",
+  "verdict": "COMPLETE - ALL EXECUTIVE DELIVERABLES PUBLISHED",
+  "criteria_met": 2,
+  "criteria_total": 2,
+  "criteria_label": "documented thresholds",
+  "kpis": [
+    {
+      "label": "Command Center sections",
+      "value": "11",
+      "note": "9 upstream result sets",
+      "source": "reports/nb10_results/nb10_report.json"
+    },
+    {
+      "label": "World-class dashboard sections",
+      "value": "17",
+      "note": "6 chart types",
+      "source": "reports/nb13_results/nb13_report.json"
+    },
+    {
+      "label": "Executive formats (notebook 11)",
+      "value": "3",
+      "note": "PDF, PPTX, XLSX",
+      "source": "reports/nb11_results/nb11_report.json"
+    },
+    {
+      "label": "Role decisions",
+      "value": "8",
+      "note": "3 Go, 5 Conditional, 0 Hold",
+      "source": "reports/nb11_results/nb11_report.json"
+    },
+    {
+      "label": "Word report decisions",
+      "value": "8",
+      "note": "same role decisions as notebook 11",
+      "source": "reports/nb12_results/nb12_report.json"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "S4-C1",
+      "criterion": "Command Center reads every upstream result set (notebooks 01-09)",
+      "threshold": "all 9 present",
+      "observed": "9 of 9",
+      "status": "Pass",
+      "documented_in": "README.md (a missing prerequisite stops the pipeline)",
+      "source": "reports/nb10_results/nb10_report.json"
+    },
+    {
+      "id": "S4-C2",
+      "criterion": "Every original executive deliverable is published",
+      "threshold": "all 6 files",
+      "observed": "6 of 6",
+      "status": "Pass",
+      "documented_in": "README.md (Executive reporting outputs)",
+      "source": "reports/nb11_results/nb11_report.json"
+    }
+  ],
+  "same_truth_sha256": "71c07c120e5a91b8ac4c06083f7f904c0f9b044552af20bd47bbd24c9f92645f",
+  "report": "https://rnanda19.github.io/FraudShield_Enterprise_Risk_Intelligence_Platform/S4_Executive_Reporting/reports/html/S4_Executive_Report.html"
+}

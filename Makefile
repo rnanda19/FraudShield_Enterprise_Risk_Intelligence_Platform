@@ -1,6 +1,6 @@
 # make help - one-word commands for the whole platform (Linux, macOS, WSL; on Windows use the commands inside)
 CODE = src tests scripts deployment agents mlops orchestration
-.PHONY: help install dev lint format test check up down smoke load k8s-validate register pipeline-plan pipeline monitor agent site consistency clean
+.PHONY: help install dev lint format test check up down smoke load k8s-validate register pipeline-plan pipeline monitor agent site consistency reports clean
 
 help:            ## list the commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk 'BEGIN {FS=":.*## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
@@ -26,6 +26,7 @@ test:            ## the full test suite (scores the real champion model)
 
 check: lint test ## everything CI runs on Python code
 	python scripts/check_notebook_syntax.py
+	python scripts/build_reports.py --check
 	python scripts/build_site.py --check
 	python scripts/check_report_consistency.py --quiet
 
@@ -61,6 +62,9 @@ agent:           ## start the MCP server for AI agents (stdio)
 
 site:            ## refresh the website pages and the README results from the saved results
 	python scripts/build_site.py
+
+reports:         ## rebuild the per-stage and roll-up report packs, governance pack and config from the saved results
+	python scripts/build_reports.py
 
 consistency:     ## check every report format against the saved results (writes reports/consistency_report.md)
 	python scripts/check_report_consistency.py

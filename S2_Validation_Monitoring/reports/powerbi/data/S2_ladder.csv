@@ -1,0 +1,4 @@
+scenario,volume x,fraud rate x,projected loss EUR,projected loss USD,shorthand
+baseline,1.0,1.0,43468.01267145822,50388.12028875437,€43.5K (≈ $50.4K)
+moderate,2.0,3.0,260808.07602874932,302328.7217325262,€260.8K (≈ $302.3K)
+severe,3.0,6.0,782424.2280862479,906986.1651975786,€782.4K (≈ $907.0K)

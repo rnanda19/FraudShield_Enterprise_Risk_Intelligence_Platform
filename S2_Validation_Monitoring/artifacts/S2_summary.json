@@ -1,0 +1,152 @@
+{
+  "unit": "S2",
+  "folder": "S2_Validation_Monitoring",
+  "title": "FraudShield S2 - Validation and monitoring",
+  "verdict": "VALIDATED WITH OPEN DRIFT ALERTS",
+  "criteria_met": 7,
+  "criteria_total": 9,
+  "criteria_label": "documented thresholds",
+  "kpis": [
+    {
+      "label": "Gate 1 structural checks",
+      "value": "5 / 5",
+      "note": "schema, nulls, binary label, no leakage",
+      "source": "reports/nb2_results/nb2_validation_report.json"
+    },
+    {
+      "label": "CV stability (fold std)",
+      "value": "0.0180",
+      "note": "limit 0.03",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Max feature PSI",
+      "value": "1.43",
+      "note": "V1; drift alert raised (limit 0.25)",
+      "source": "reports/nb2_results/nb2_validation_report.json"
+    },
+    {
+      "label": "Training-serving difference",
+      "value": "0.0",
+      "note": "API vs direct on 500 rows",
+      "source": "reports/nb4_results/nb4_serving_report.json"
+    },
+    {
+      "label": "p95 latency",
+      "value": "0.82 ms",
+      "note": "p99 0.97 ms in-process",
+      "source": "reports/nb4_results/nb4_serving_report.json"
+    },
+    {
+      "label": "Evasion within budget",
+      "value": "0.61%",
+      "note": "3 of 492 frauds at up to 90% amount cut",
+      "source": "reports/nb2_results/nb2_validation_report.json"
+    },
+    {
+      "label": "Severe stress loss",
+      "value": "€782.4K",
+      "note": "≈ $907.0K; ASSUMPTION scenario",
+      "source": "reports/nb5_results/nb5_stress_test_report.json"
+    },
+    {
+      "label": "Worst grid loss",
+      "value": "€1.39M",
+      "note": "≈ $1.61M at 4x volume, 8x fraud rate",
+      "source": "reports/nb5_results/nb5_stress_test_report.json"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "S2-C1",
+      "criterion": "Gate 1 structural checks all pass",
+      "threshold": "all pass",
+      "observed": "5 of 5 pass",
+      "status": "Pass",
+      "documented_in": "src/two_gate_validation.py; notebook 02",
+      "source": "reports/nb2_results/nb2_validation_report.json"
+    },
+    {
+      "id": "S2-C2",
+      "criterion": "Champion's fold PR-AUC is stable",
+      "threshold": "standard deviation <= 0.03",
+      "observed": "0.0180",
+      "status": "Pass",
+      "documented_in": "src/two_gate_validation.py (cv_stability_ok)",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "id": "S2-C3",
+      "criterion": "No top feature drifts beyond the Tier 1 PSI limit",
+      "threshold": "max PSI <= 0.25",
+      "observed": "1.430 (V1)",
+      "status": "Fail",
+      "documented_in": "src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)",
+      "source": "reports/nb2_results/nb2_validation_report.json"
+    },
+    {
+      "id": "S2-C4",
+      "criterion": "Score distribution stable (KS test)",
+      "threshold": "KS p-value >= 0.01",
+      "observed": "0.000",
+      "status": "Fail",
+      "documented_in": "src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)",
+      "source": "reports/nb2_results/nb2_validation_report.json"
+    },
+    {
+      "id": "S2-C5",
+      "criterion": "PR-AUC drop early vs late window",
+      "threshold": "drop <= 0.05",
+      "observed": "0.000",
+      "status": "Pass",
+      "documented_in": "src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)",
+      "source": "reports/nb2_results/nb2_validation_report.json"
+    },
+    {
+      "id": "S2-C6",
+      "criterion": "API scores equal direct model scores",
+      "threshold": "max difference <= 0.001",
+      "observed": "0.0 on 500 rows",
+      "status": "Pass",
+      "documented_in": "notebook 04 (CONSISTENCY_TOLERANCE)",
+      "source": "reports/nb4_results/nb4_serving_report.json"
+    },
+    {
+      "id": "S2-C7",
+      "criterion": "API health and model-info checks pass",
+      "threshold": "both pass",
+      "observed": "pass",
+      "status": "Pass",
+      "documented_in": "notebook 04",
+      "source": "reports/nb4_results/nb4_serving_report.json"
+    },
+    {
+      "id": "S2-C8",
+      "criterion": "Scoring latency inside the service objective",
+      "threshold": "p95 <= 50 ms",
+      "observed": "0.82 ms (in-process)",
+      "status": "Pass",
+      "documented_in": "docs/RUNBOOK.md (ScoringLatencyAboveSLO)",
+      "source": "reports/nb4_results/nb4_serving_report.json"
+    },
+    {
+      "id": "S2-C9",
+      "criterion": "Stress grid agrees with the stress module",
+      "threshold": "cross-check passes",
+      "observed": "pass",
+      "status": "Pass",
+      "documented_in": "notebook 05",
+      "source": "reports/nb5_results/nb5_stress_test_report.json"
+    }
+  ],
+  "same_truth_sha256": "4d8223f1b1a518059e1bd0d075e0596a50f60b649c14229e64916fc841d5164e",
+  "report": "https://rnanda19.github.io/FraudShield_Enterprise_Risk_Intelligence_Platform/S2_Validation_Monitoring/reports/html/S2_Executive_Report.html",
+  "headline": "Structural checks pass (5 of 5), fold PR-AUC is stable (std 0.0180), the API reproduces the model exactly (0.0 difference on 500 rows) and p95 latency is 0.82 ms. Feature and score drift alerts are open on the early-vs-late proxy (max PSI 1.43 on V1); only about 48 hours of data exist, so this is a disclosed limitation.",
+  "sources": [
+    "reports/nb1_results/nb1_final_results.json",
+    "reports/nb2_results/nb2_validation_report.json",
+    "reports/nb3_results/drift_history.jsonl",
+    "reports/nb4_results/nb4_serving_report.json",
+    "reports/nb5_results/nb5_stress_test_report.json"
+  ]
+}

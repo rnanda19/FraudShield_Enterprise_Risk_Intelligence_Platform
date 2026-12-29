@@ -1,0 +1,18 @@
+{
+  "models": [
+    {
+      "model_id": "fraud-champion-v1.0.0",
+      "name": "FraudShield card-fraud champion",
+      "algorithm": "CatBoost",
+      "decision_threshold": 0.04430724903309097,
+      "materiality_tier": 2,
+      "tier_description": "Moderate materiality -- proportionate, standard oversight",
+      "status": "CONDITIONAL - 17 OF 24 DOCUMENTED THRESHOLDS MET; HUMAN SIGN-OFF PENDING",
+      "documented_thresholds_met": "17 of 24",
+      "artifact": "deployment/model/ (SHA-256 sidecar checked before load)",
+      "notebooks": "01-13",
+      "data": "Kaggle mlg-ulb/creditcardfraud",
+      "registry": "mlops/register_model.py (alias follows the governance verdict)"
+    }
+  ]
+}

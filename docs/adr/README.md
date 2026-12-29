@@ -12,3 +12,4 @@ never edited after it is accepted; a new record supersedes it.
 | [0005](0005-ai-agents-through-the-governed-api.md) | AI agents score only through the secured API, with read-only tools | Accepted |
 | [0006](0006-one-worker-per-container.md) | One Uvicorn worker per container; scale with Kubernetes replicas | Accepted |
 | [0007](0007-verify-model-fingerprint-before-loading.md) | Verify the model fingerprint before loading it | Accepted |
+| [0008](0008-one-feed-every-format-per-stage.md) | One report feed per stage drives Word, Excel, PowerPoint, PDF, HTML and Power BI | Accepted |

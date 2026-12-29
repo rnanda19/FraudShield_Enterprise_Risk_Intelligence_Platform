@@ -46,6 +46,7 @@ def text_of(path: Path) -> str:
             t.decompose()
         # the dashboards render KPI values from embedded JavaScript data, so the script text counts too
         scripts = " ".join(t.get_text(" ") for t in soup.find_all("script"))
+        scripts = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), scripts)  # JSON escapes
         return html.unescape(soup.get_text(" ") + " " + scripts)
     if suf == ".pdf":
         from pypdf import PdfReader
@@ -320,8 +321,109 @@ def formats() -> list[tuple[str, Path, bool]]:
         sorted(REPORTS.glob("*.docx")) + sorted(REPORTS.glob("*.xlsx")) + sorted(REPORTS.glob("*.pdf"))
     ):
         f.append((f"{extra.name} (reports/)", extra, False))
+    # the per-stage and roll-up packs (scripts/build_reports.py): every format is scanned for contradicting values
+    for code, folder in UNIT_PACKS:
+        for label, path in pack_formats(code, folder):
+            f.append((f"{code} {label}", path, False))
     # reports/archive/ holds superseded first-run documents, kept for provenance and deliberately not checked
     return [x for x in f if x[1].exists()]
+
+
+UNIT_PACKS = [
+    ("S1", "S1_Model_Build"),
+    ("S2", "S2_Validation_Monitoring"),
+    ("S3", "S3_Governance"),
+    ("S4", "S4_Executive_Reporting"),
+    ("ROLLUP", "99_Executive_Rollup"),
+]
+
+
+def pack_formats(code: str, folder: str) -> list[tuple[str, Path]]:
+    r = ROOT / folder / "reports"
+    s = f"{code}_Executive_Report"
+    return [
+        ("HTML", r / "html" / f"{s}.html"),
+        ("PDF", r / "pdf" / f"{s}.pdf"),
+        ("Word", r / "word" / f"{s}.docx"),
+        ("Excel", r / "excel" / f"{s}.xlsx"),
+        ("PowerPoint", r / "powerpoint" / f"{s}.pptx"),
+        ("Power BI KPIs", r / "powerbi" / "data" / f"{code}_kpis.csv"),
+        ("Model card", ROOT / folder / "docs" / f"{code}_model_card.md"),
+    ]
+
+
+def _unit_summary(code: str, folder: str) -> dict:
+    if code == "ROLLUP":
+        return json.loads(
+            (ROOT / folder / "artifacts" / "99_Executive_Rollup_summary.json").read_text("utf-8")
+        )
+    return json.loads((ROOT / folder / "artifacts" / f"{code}_summary.json").read_text("utf-8"))
+
+
+def check_units(texts: dict[str, str]) -> tuple[list[str], int]:
+    """Per stage: every KPI of the stage's feed (artifacts/<code>_summary.json, built from the saved results) must
+    appear in every format of its pack, and every format must carry the feed's same-truth hash. The roll-up's per-stage
+    figures must equal each stage's own. Returns (markdown lines, number of failures)."""
+    lines = ["", "## Per-stage report packs (one feed -> every format)", ""]
+    fails = 0
+    sums = {c: _unit_summary(c, f) for c, f in UNIT_PACKS if (ROOT / f / "artifacts").exists()}
+    if not sums:
+        return lines + ["No per-stage packs found."], 0
+    for code, folder in UNIT_PACKS:
+        if code not in sums:
+            continue
+        s = sums[code]
+        fm = [(lab, p) for lab, p in pack_formats(code, folder) if p.exists()]
+        lines += [
+            f"### {code} ({folder})",
+            "",
+            "| KPI | Value | " + " | ".join(lab for lab, _ in fm) + " |",
+            "|---|---|" + "---|" * len(fm),
+        ]
+        for k in s["kpis"]:
+            row = []
+            for lab, p in fm:
+                ok = norm(str(k["value"])) in texts[f"{code} {lab}"]
+                fails += 0 if ok else 1
+                row.append("✅" if ok else "❌ missing")
+            lines.append(f"| {k['label']} | {k['value']} | " + " | ".join(row) + " |")
+        hrow = []
+        for lab, p in fm:
+            ok = s["same_truth_sha256"] in texts[f"{code} {lab}"] or lab in ("Power BI KPIs", "Model card")
+            if lab == "Power BI KPIs":
+                sp = p.parent / f"{code}_same_truth.csv"
+                ok = sp.exists() and s["same_truth_sha256"] in sp.read_text("utf-8")
+            if lab == "Model card":
+                ok = s["same_truth_sha256"] in texts[f"{code} {lab}"]
+            fails += 0 if ok else 1
+            hrow.append("✅" if ok else "❌")
+        lines += [f"| same-truth SHA-256 | `{s['same_truth_sha256'][:12]}…` | " + " | ".join(hrow) + " |", ""]
+    if "ROLLUP" in sums:
+        r = sums["ROLLUP"]
+        bad = []
+        for code, v in r["per_unit"].items():
+            u = sums.get(code)
+            if not u or (v["met"], v["total"], v["sha256"]) != (
+                u["criteria_met"],
+                u["criteria_total"],
+                u["same_truth_sha256"],
+            ):
+                bad.append(code)
+        met = sum(sums[c]["criteria_met"] for c in r["per_unit"])
+        tot = sum(sums[c]["criteria_total"] for c in r["per_unit"])
+        if (met, tot) != (r["criteria_met"], r["criteria_total"]):
+            bad.append("total")
+        unit_vals = {(k["label"], k["value"]) for c in r["per_unit"] for k in sums[c]["kpis"]}
+        for k in r["kpis"][1:]:
+            if (k["label"], k["value"]) not in unit_vals:
+                bad.append(k["label"])
+        fails += len(bad)
+        lines += [
+            f"**Roll-up equals stages:** {'✅ yes' if not bad else '❌ differs: ' + ', '.join(bad)} - "
+            f"{r['criteria_met']} of {r['criteria_total']} documented thresholds met.",
+            "",
+        ]
+    return lines, fails
 
 
 # --------------------------------------------------------------------------------------------- checking
@@ -410,11 +512,14 @@ def run(quiet: bool = False) -> int:
         lines += ["## Headline values missing from required formats", ""]
         lines += [f"- **{kn}** not shown in *{fl}*" for kn, fl in req_missing]
         lines.append("")
+    unit_lines, unit_fails = check_units(texts)
+    lines += unit_lines
+    lines += [f"**Per-stage packs: {unit_fails} problem(s).**", ""]
     out = "\n".join(lines)
     (REPORTS / "consistency_report.md").write_text(out, encoding="utf-8")
     if not quiet:
         print(out)
-    return 1 if (n_conf or req_missing) else 0
+    return 1 if (n_conf or req_missing or unit_fails) else 0
 
 
 if __name__ == "__main__":

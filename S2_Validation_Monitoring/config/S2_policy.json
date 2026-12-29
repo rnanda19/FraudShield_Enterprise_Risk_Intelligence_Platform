@@ -1,0 +1,61 @@
+{
+  "unit": "S2",
+  "criteria_label": "documented thresholds",
+  "note": "FraudShield never pre-registered (froze) criteria; each threshold below is already documented in the repository at 'documented_in'. Observed values live in artifacts/, not here.",
+  "criteria": [
+    {
+      "id": "S2-C1",
+      "criterion": "Gate 1 structural checks all pass",
+      "threshold": "all pass",
+      "documented_in": "src/two_gate_validation.py; notebook 02"
+    },
+    {
+      "id": "S2-C2",
+      "criterion": "Champion's fold PR-AUC is stable",
+      "threshold": "standard deviation <= 0.03",
+      "documented_in": "src/two_gate_validation.py (cv_stability_ok)"
+    },
+    {
+      "id": "S2-C3",
+      "criterion": "No top feature drifts beyond the Tier 1 PSI limit",
+      "threshold": "max PSI <= 0.25",
+      "documented_in": "src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)"
+    },
+    {
+      "id": "S2-C4",
+      "criterion": "Score distribution stable (KS test)",
+      "threshold": "KS p-value >= 0.01",
+      "documented_in": "src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)"
+    },
+    {
+      "id": "S2-C5",
+      "criterion": "PR-AUC drop early vs late window",
+      "threshold": "drop <= 0.05",
+      "documented_in": "src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)"
+    },
+    {
+      "id": "S2-C6",
+      "criterion": "API scores equal direct model scores",
+      "threshold": "max difference <= 0.001",
+      "documented_in": "notebook 04 (CONSISTENCY_TOLERANCE)"
+    },
+    {
+      "id": "S2-C7",
+      "criterion": "API health and model-info checks pass",
+      "threshold": "both pass",
+      "documented_in": "notebook 04"
+    },
+    {
+      "id": "S2-C8",
+      "criterion": "Scoring latency inside the service objective",
+      "threshold": "p95 <= 50 ms",
+      "documented_in": "docs/RUNBOOK.md (ScoringLatencyAboveSLO)"
+    },
+    {
+      "id": "S2-C9",
+      "criterion": "Stress grid agrees with the stress module",
+      "threshold": "cross-check passes",
+      "documented_in": "notebook 05"
+    }
+  ]
+}

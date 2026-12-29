@@ -1,0 +1,10 @@
+indicator,value,note
+Documented thresholds met,17 of 24,across the four stages
+CV PR-AUC,0.848,S1: 5-fold; 95% interval 0.816 to 0.878
+Out-of-time PR-AUC,0.769,"S1: earlier train, later test - disclosed"
+Precision,69.5%,"S1: 179 false alarms in 284,807"
+Recall,82.9%,S1: 408 of 492 frauds caught
+Cost-optimal threshold,0.0443,S1: minimises missed-fraud plus false-alarm cost
+Savings vs no model,€200.0K,S1: ≈ $231.8K
+Materiality tier,Tier 2,S3: composite score 5 of 9
+Governance sign-off,21 / 30,S3: checks pass; human approval fields left blank

@@ -1,0 +1,32 @@
+column,type,description,min,max,source
+Time,float,Seconds since the first transaction in the dataset,0.0,172792.0,reports/nb7_results/nb7_bcbs239_report.json
+V1,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V2,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V3,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V4,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V5,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V6,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V7,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V8,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V9,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V10,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V11,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V12,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V13,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V14,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V15,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V16,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V17,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V18,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V19,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V20,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V21,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V22,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V23,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V24,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V25,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V26,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V27,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+V28,float,Principal component (original field not published),not saved,not saved,data/raw/README_DOWNLOAD_CSV.md
+Amount,float,Transaction amount (EUR),0.0,25691.16,reports/nb7_results/nb7_bcbs239_report.json
+Class,int,"1 = fraud, 0 = genuine",0,1,reports/nb7_results/nb7_bcbs239_report.json

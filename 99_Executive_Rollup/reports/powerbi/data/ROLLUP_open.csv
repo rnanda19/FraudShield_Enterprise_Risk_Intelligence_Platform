@@ -1,0 +1,8 @@
+stage,id,criterion,observed,documented in
+S1,S1-C3,Precision within 0.15 of the external reference benchmark,-0.238 (reference 0.9333),src/model_benchmark.py (investigate_flag rule)
+S2,S2-C3,No top feature drifts beyond the Tier 1 PSI limit,1.430 (V1),"src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)"
+S2,S2-C4,Score distribution stable (KS test),0.000,"src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)"
+S3,S3-C5,Sign-off Tier 1: every check passes,10 of 12 Pass,docs/governance_signoff_template.md
+S3,S3-C7,Sign-off Tier 3: every check passes,2 of 5 Pass,docs/governance_signoff_template.md
+S3,S3-C8,Sign-off Tier 4: every check passes,2 of 6 Pass,docs/governance_signoff_template.md
+S3,S3-C9,Drift-monitoring tier in use equals the recommended tier,"in use 1, recommended 2",notebook 06 (retroactive finding)

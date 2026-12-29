@@ -1,0 +1,10 @@
+id,criterion,threshold,observed,status,documented in
+S2-C1,Gate 1 structural checks all pass,all pass,5 of 5 pass,Pass,src/two_gate_validation.py; notebook 02
+S2-C2,Champion's fold PR-AUC is stable,standard deviation <= 0.03,0.0180,Pass,src/two_gate_validation.py (cv_stability_ok)
+S2-C3,No top feature drifts beyond the Tier 1 PSI limit,max PSI <= 0.25,1.430 (V1),Fail,"src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)"
+S2-C4,Score distribution stable (KS test),KS p-value >= 0.01,0.000,Fail,"src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)"
+S2-C5,PR-AUC drop early vs late window,drop <= 0.05,0.000,Pass,"src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)"
+S2-C6,API scores equal direct model scores,max difference <= 0.001,0.0 on 500 rows,Pass,notebook 04 (CONSISTENCY_TOLERANCE)
+S2-C7,API health and model-info checks pass,both pass,pass,Pass,notebook 04
+S2-C8,Scoring latency inside the service objective,p95 <= 50 ms,0.82 ms (in-process),Pass,docs/RUNBOOK.md (ScoringLatencyAboveSLO)
+S2-C9,Stress grid agrees with the stress module,cross-check passes,pass,Pass,notebook 05

@@ -1,0 +1,139 @@
+{
+  "unit": "S3",
+  "folder": "S3_Governance",
+  "title": "FraudShield S3 - Governance",
+  "verdict": "SIGN-OFF PACKAGE READY - HUMAN APPROVAL PENDING",
+  "criteria_met": 5,
+  "criteria_total": 9,
+  "criteria_label": "documented thresholds",
+  "kpis": [
+    {
+      "label": "Materiality tier",
+      "value": "Tier 2",
+      "note": "composite score 5 of 9",
+      "source": "reports/nb6_results/nb6_model_tiering_matrix.json"
+    },
+    {
+      "label": "Data-quality gate",
+      "value": "6 / 6",
+      "note": "checks pass on 284,807 rows",
+      "source": "reports/nb7_results/nb7_bcbs239_report.json"
+    },
+    {
+      "label": "BCBS 239 groups",
+      "value": "4 evidenced",
+      "note": "2 limitation disclosed, of 6",
+      "source": "reports/nb7_results/nb7_bcbs239_report.json"
+    },
+    {
+      "label": "Human-review band",
+      "value": "51",
+      "note": "transactions (0.018%) within ±0.02 of the threshold",
+      "source": "reports/nb8_results/nb8_report.json"
+    },
+    {
+      "label": "Inference log records",
+      "value": "551",
+      "note": "SHA-256 feature hashes, never raw values",
+      "source": "reports/nb8_results/nb8_report.json"
+    },
+    {
+      "label": "Governance sign-off",
+      "value": "21 / 30",
+      "note": "checks pass; human approval fields left blank",
+      "source": "reports/nb9_results/nb9_report.json"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "S3-C1",
+      "criterion": "Data-quality gate: every check passes",
+      "threshold": "all pass",
+      "observed": "6 of 6 pass",
+      "status": "Pass",
+      "documented_in": "notebook 07",
+      "source": "reports/nb7_results/nb7_bcbs239_report.json"
+    },
+    {
+      "id": "S3-C2",
+      "criterion": "Duplicate-row count reproduces notebook 01",
+      "threshold": "equal",
+      "observed": "1,081 = 1,081",
+      "status": "Pass",
+      "documented_in": "notebook 07",
+      "source": "reports/nb7_results/nb7_bcbs239_report.json"
+    },
+    {
+      "id": "S3-C3",
+      "criterion": "Every BCBS 239 principle group mapped to evidence or a disclosed limitation",
+      "threshold": "all groups",
+      "observed": "6 of 6 (4 evidenced, 2 limitation disclosed)",
+      "status": "Pass",
+      "documented_in": "notebook 07",
+      "source": "reports/nb7_results/nb7_bcbs239_report.json"
+    },
+    {
+      "id": "S3-C4",
+      "criterion": "No prior output missing for the sign-off package",
+      "threshold": "none missing",
+      "observed": "0",
+      "status": "Pass",
+      "documented_in": "notebook 09",
+      "source": "reports/nb9_results/nb9_report.json"
+    },
+    {
+      "id": "S3-C5",
+      "criterion": "Sign-off Tier 1: every check passes",
+      "threshold": "all Pass",
+      "observed": "10 of 12 Pass",
+      "status": "Fail",
+      "documented_in": "docs/governance_signoff_template.md",
+      "source": "reports/nb9_results/nb9_report.json"
+    },
+    {
+      "id": "S3-C6",
+      "criterion": "Sign-off Tier 2: every check passes",
+      "threshold": "all Pass",
+      "observed": "7 of 7 Pass",
+      "status": "Pass",
+      "documented_in": "docs/governance_signoff_template.md",
+      "source": "reports/nb9_results/nb9_report.json"
+    },
+    {
+      "id": "S3-C7",
+      "criterion": "Sign-off Tier 3: every check passes",
+      "threshold": "all Pass",
+      "observed": "2 of 5 Pass",
+      "status": "Fail",
+      "documented_in": "docs/governance_signoff_template.md",
+      "source": "reports/nb9_results/nb9_report.json"
+    },
+    {
+      "id": "S3-C8",
+      "criterion": "Sign-off Tier 4: every check passes",
+      "threshold": "all Pass",
+      "observed": "2 of 6 Pass",
+      "status": "Fail",
+      "documented_in": "docs/governance_signoff_template.md",
+      "source": "reports/nb9_results/nb9_report.json"
+    },
+    {
+      "id": "S3-C9",
+      "criterion": "Drift-monitoring tier in use equals the recommended tier",
+      "threshold": "equal",
+      "observed": "in use 1, recommended 2",
+      "status": "Fail",
+      "documented_in": "notebook 06 (retroactive finding)",
+      "source": "reports/nb6_results/nb6_model_tiering_matrix.json"
+    }
+  ],
+  "same_truth_sha256": "eefde2c66b45ca336191cbc2387c92b64445568c97cf333ef03f482810d2544a",
+  "report": "https://rnanda19.github.io/FraudShield_Enterprise_Risk_Intelligence_Platform/S3_Governance/reports/html/S3_Executive_Report.html",
+  "headline": "Materiality tier 2 (Moderate materiality -- proportionate, standard oversight). The data-quality gate passes (6 of 6 checks) and all 6 BCBS 239 principle groups are mapped. The four-tier sign-off package shows 21 of 30 checks pass; every approval field is blank for a named human approver.",
+  "sources": [
+    "reports/nb6_results/nb6_model_tiering_matrix.json",
+    "reports/nb7_results/nb7_bcbs239_report.json",
+    "reports/nb8_results/nb8_report.json",
+    "reports/nb9_results/nb9_report.json"
+  ]
+}

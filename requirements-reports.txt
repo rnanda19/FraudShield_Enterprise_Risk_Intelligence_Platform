@@ -4,3 +4,7 @@ python-pptx==1.0.2
 python-docx==1.2.0
 openpyxl==3.1.5
 beautifulsoup4==4.15.0
+# Generating the per-stage report packs (scripts/build_reports.py) - same pins as requirements.txt
+pandas==3.0.2
+numpy==2.4.4
+matplotlib==3.10.9

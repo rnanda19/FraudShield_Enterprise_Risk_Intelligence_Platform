@@ -5,8 +5,8 @@ type: software
 authors:
   - given-names: Nandagopal
     alias: rnanda19
-version: 1.2.0
-date-released: "2026-12-29"
+version: 1.3.0
+date-released: "2026-12-30"
 license-url: "https://github.com/rnanda19/FraudShield_Enterprise_Risk_Intelligence_Platform/blob/main/LICENSE"
 repository-code: "https://github.com/rnanda19/FraudShield_Enterprise_Risk_Intelligence_Platform"
 url: "https://rnanda19.github.io/FraudShield_Enterprise_Risk_Intelligence_Platform/"
