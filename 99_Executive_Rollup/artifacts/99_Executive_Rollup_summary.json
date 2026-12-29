@@ -1,0 +1,85 @@
+{
+  "criteria_label": "documented thresholds",
+  "criteria_met": 17,
+  "criteria_total": 24,
+  "verdict": "CONDITIONAL - 17 OF 24 DOCUMENTED THRESHOLDS MET; HUMAN SIGN-OFF PENDING",
+  "per_unit": {
+    "S1": {
+      "met": 3,
+      "total": 4,
+      "sha256": "02554992c032095be21f7b64dd92ae03b47be4f258994d7ff5848efa05bd4f68"
+    },
+    "S2": {
+      "met": 7,
+      "total": 9,
+      "sha256": "4d8223f1b1a518059e1bd0d075e0596a50f60b649c14229e64916fc841d5164e"
+    },
+    "S3": {
+      "met": 5,
+      "total": 9,
+      "sha256": "eefde2c66b45ca336191cbc2387c92b64445568c97cf333ef03f482810d2544a"
+    },
+    "S4": {
+      "met": 2,
+      "total": 2,
+      "sha256": "71c07c120e5a91b8ac4c06083f7f904c0f9b044552af20bd47bbd24c9f92645f"
+    }
+  },
+  "kpis": [
+    {
+      "label": "Documented thresholds met",
+      "value": "17 of 24",
+      "note": "across the four stages",
+      "source": "99_Executive_Rollup/artifacts"
+    },
+    {
+      "label": "CV PR-AUC",
+      "value": "0.848",
+      "note": "S1: 5-fold; 95% interval 0.816 to 0.878",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Out-of-time PR-AUC",
+      "value": "0.769",
+      "note": "S1: earlier train, later test - disclosed",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Precision",
+      "value": "69.5%",
+      "note": "S1: 179 false alarms in 284,807",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Recall",
+      "value": "82.9%",
+      "note": "S1: 408 of 492 frauds caught",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Cost-optimal threshold",
+      "value": "0.0443",
+      "note": "S1: minimises missed-fraud plus false-alarm cost",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Savings vs no model",
+      "value": "€200.0K",
+      "note": "S1: ≈ $231.8K",
+      "source": "reports/nb1_results/nb1_final_results.json"
+    },
+    {
+      "label": "Materiality tier",
+      "value": "Tier 2",
+      "note": "S3: composite score 5 of 9",
+      "source": "reports/nb6_results/nb6_model_tiering_matrix.json"
+    },
+    {
+      "label": "Governance sign-off",
+      "value": "21 / 30",
+      "note": "S3: checks pass; human approval fields left blank",
+      "source": "reports/nb9_results/nb9_report.json"
+    }
+  ],
+  "same_truth_sha256": "69660659def2462196a6409d91387b58d7093a48aec8627cf32f1c0d4b9cd6ce"
+}

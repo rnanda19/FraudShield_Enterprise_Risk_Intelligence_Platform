@@ -1,17 +1,21 @@
 [project]
 name = "fraudshield-enterprise-risk-intelligence-platform"
-version = "1.2.0"
+version = "1.3.0"
 description = "FraudShield - cost-aware card-fraud detection with governance, a secured scoring API and MLOps"
 requires-python = ">=3.11"
 
 [tool.black]
 line-length = 110
 target-version = ["py311", "py312"]
+# src/runtime is copied unchanged from Corporate Credit Risk IQ (owner's notebook runtime)
+extend-exclude = "src/runtime"
 
 [tool.isort]
 profile = "black"
 line_length = 110
 src_paths = ["src", "tests", "deployment"]
+known_first_party = ["reporting", "runtime"]
+extend_skip = ["src/runtime"]
 
 [tool.mypy]
 python_version = "3.12"

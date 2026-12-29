@@ -1,0 +1,31 @@
+{
+  "unit": "S1",
+  "criteria_label": "documented thresholds",
+  "note": "FraudShield never pre-registered (froze) criteria; each threshold below is already documented in the repository at 'documented_in'. Observed values live in artifacts/, not here.",
+  "criteria": [
+    {
+      "id": "S1-C1",
+      "criterion": "Champion has the best mean cross-validated PR-AUC of the Stage B finalists",
+      "threshold": "highest mean of 5 folds",
+      "documented_in": "docs/adr/0002-champion-by-cross-validation-with-out-of-time-disclosure.md"
+    },
+    {
+      "id": "S1-C2",
+      "criterion": "Cost-optimal threshold costs less than the naive 0.5 threshold",
+      "threshold": "total cost below the 0.5 threshold's",
+      "documented_in": "docs/adr/0001-cost-optimal-threshold.md"
+    },
+    {
+      "id": "S1-C3",
+      "criterion": "Precision within 0.15 of the external reference benchmark",
+      "threshold": "|difference| <= 0.15",
+      "documented_in": "src/model_benchmark.py (investigate_flag rule)"
+    },
+    {
+      "id": "S1-C4",
+      "criterion": "Recall within 0.15 of the external reference benchmark",
+      "threshold": "|difference| <= 0.15",
+      "documented_in": "src/model_benchmark.py (investigate_flag rule)"
+    }
+  ]
+}

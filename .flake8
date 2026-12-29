@@ -1,10 +1,14 @@
 [flake8]
 max-line-length = 120
 extend-ignore = E203, W503, E731
-exclude = .git, __pycache__, .ipynb_checkpoints, data, notebooks, publish_drafts
+exclude = .git, __pycache__, .ipynb_checkpoints, data, notebooks, publish_drafts, src/runtime
 per-file-ignores =
     # the HTML/CSS page template keeps long lines intact
     scripts/build_site.py: E501
+    # report feeds and generators keep long report sentences on one line
+    scripts/build_reports.py: E501
+    src/reporting/feeds.py: E501
+    src/reporting/exec_report.py: E501
     # notebook-exported starter keeps its thread caps before the ML imports
     src/notebook_01_starter.py: E402, E501
     # WARP thread ceilings are set before the ML imports on purpose

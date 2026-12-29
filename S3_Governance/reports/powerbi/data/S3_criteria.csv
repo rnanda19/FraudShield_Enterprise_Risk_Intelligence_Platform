@@ -1,0 +1,10 @@
+id,criterion,threshold,observed,status,documented in
+S3-C1,Data-quality gate: every check passes,all pass,6 of 6 pass,Pass,notebook 07
+S3-C2,Duplicate-row count reproduces notebook 01,equal,"1,081 = 1,081",Pass,notebook 07
+S3-C3,Every BCBS 239 principle group mapped to evidence or a disclosed limitation,all groups,"6 of 6 (4 evidenced, 2 limitation disclosed)",Pass,notebook 07
+S3-C4,No prior output missing for the sign-off package,none missing,0,Pass,notebook 09
+S3-C5,Sign-off Tier 1: every check passes,all Pass,10 of 12 Pass,Fail,docs/governance_signoff_template.md
+S3-C6,Sign-off Tier 2: every check passes,all Pass,7 of 7 Pass,Pass,docs/governance_signoff_template.md
+S3-C7,Sign-off Tier 3: every check passes,all Pass,2 of 5 Pass,Fail,docs/governance_signoff_template.md
+S3-C8,Sign-off Tier 4: every check passes,all Pass,2 of 6 Pass,Fail,docs/governance_signoff_template.md
+S3-C9,Drift-monitoring tier in use equals the recommended tier,equal,"in use 1, recommended 2",Fail,notebook 06 (retroactive finding)

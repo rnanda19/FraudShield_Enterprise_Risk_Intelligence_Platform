@@ -1,0 +1,17 @@
+finding_id,stage,criterion,observed,threshold,status,evidence,documented_in
+F-S1-C3,S1,Precision within 0.15 of the external reference benchmark,-0.238 (reference 0.9333),|difference| <= 0.15,open,reports/nb1_results/nb1_final_results.json,src/model_benchmark.py (investigate_flag rule)
+F-S2-C3,S2,No top feature drifts beyond the Tier 1 PSI limit,1.430 (V1),max PSI <= 0.25,open,reports/nb2_results/nb2_validation_report.json,"src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)"
+F-S2-C4,S2,Score distribution stable (KS test),0.000,KS p-value >= 0.01,open,reports/nb2_results/nb2_validation_report.json,"src/drift_monitoring.py (TIER_THRESHOLDS, tier 1)"
+F-S3-C5,S3,Sign-off Tier 1: every check passes,10 of 12 Pass,all Pass,open,reports/nb9_results/nb9_report.json,docs/governance_signoff_template.md
+F-S3-C7,S3,Sign-off Tier 3: every check passes,2 of 5 Pass,all Pass,open,reports/nb9_results/nb9_report.json,docs/governance_signoff_template.md
+F-S3-C8,S3,Sign-off Tier 4: every check passes,2 of 6 Pass,all Pass,open,reports/nb9_results/nb9_report.json,docs/governance_signoff_template.md
+F-S3-C9,S3,Drift-monitoring tier in use equals the recommended tier,"in use 1, recommended 2",equal,open,reports/nb6_results/nb6_model_tiering_matrix.json,notebook 06 (retroactive finding)
+F-SO-T1-08,S3,External benchmark comparison -- investigate flag raised?,"Conditional -- investigate_flag=True, open item",Pass,open,reports/nb9_results/nb9_report.json,docs/governance_signoff_template.md
+F-SO-T1-09,S3,Duplicate-row decision made and justified in writing,Conditional -- decision made but not yet in a standalone on-disk artifact,Pass,open,reports/nb9_results/nb9_report.json,docs/governance_signoff_template.md
+F-SO-T3-10,S3,Data security & access control confirmed,TBD -- outside pipeline scope,Pass,open,reports/nb9_results/nb9_report.json,docs/governance_signoff_template.md
+F-SO-T3-11,S3,Vendor/third-party risk N/A confirmed OR addressed,N/A,Pass,open,reports/nb9_results/nb9_report.json,docs/governance_signoff_template.md
+F-SO-T3-12,S3,Incident response plan reviewed,TBD -- outside pipeline scope,Pass,open,reports/nb9_results/nb9_report.json,docs/governance_signoff_template.md
+F-SO-T4-13,S3,Total Cost of Ownership reviewed (fraud loss prevented net of friction AND platform run cost),TBD -- platform run cost not modeled,Pass,open,reports/nb9_results/nb9_report.json,docs/governance_signoff_template.md
+F-SO-T4-14,S3,Monitoring cadence agreed,"Conditional -- recommendation on file, real agreement still required",Pass,open,reports/nb9_results/nb9_report.json,docs/governance_signoff_template.md
+F-SO-T4-15,S3,Rollback policy agreed,TBD -- outside pipeline scope,Pass,open,reports/nb9_results/nb9_report.json,docs/governance_signoff_template.md
+F-SO-T4-16,S3,Canary deployment plan agreed before full rollout,TBD -- outside pipeline scope,Pass,open,reports/nb9_results/nb9_report.json,docs/governance_signoff_template.md

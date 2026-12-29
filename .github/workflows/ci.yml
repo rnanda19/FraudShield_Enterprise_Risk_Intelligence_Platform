@@ -72,10 +72,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/build_site.py --check
-      - name: Every report agrees with the saved results (PDF, PowerPoint, Excel, Word, HTML, README, site)
-        run: |
-          pip install -r requirements-reports.txt
-          python scripts/check_report_consistency.py
+      - run: pip install -r requirements-reports.txt
+      - name: Stage report feeds, roll-up, governance pack and config are current with the saved results
+        run: python scripts/build_reports.py --check
+      - name: Every report agrees with the saved results (PDF, PowerPoint, Excel, Word, HTML, README, site, stage packs)
+        run: python scripts/check_report_consistency.py
 
   infrastructure:
     name: Compose, Kubernetes and dashboard validation

@@ -1,0 +1,7 @@
+indicator,value,note
+Materiality tier,Tier 2,composite score 5 of 9
+Data-quality gate,6 / 6,"checks pass on 284,807 rows"
+BCBS 239 groups,4 evidenced,"2 limitation disclosed, of 6"
+Human-review band,51,transactions (0.018%) within ±0.02 of the threshold
+Inference log records,551,"SHA-256 feature hashes, never raw values"
+Governance sign-off,21 / 30,checks pass; human approval fields left blank

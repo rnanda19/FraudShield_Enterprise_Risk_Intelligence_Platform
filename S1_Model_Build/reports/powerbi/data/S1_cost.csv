@@ -1,0 +1,4 @@
+scenario,total cost EUR,total cost USD,shorthand
+No model (flag nothing),265164.34770000004,307378.51185384,€265.2K (≈ $307.4K)
+Naive 0.5 threshold,73034.07306000001,84661.09749115202,€73.0K (≈ $84.7K)
+Cost-optimal threshold (0.0443),65168.99724000001,75543.90160060802,€65.2K (≈ $75.5K)

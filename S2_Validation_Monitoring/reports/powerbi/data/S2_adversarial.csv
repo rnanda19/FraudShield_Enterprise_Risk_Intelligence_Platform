@@ -1,0 +1,14 @@
+perturbation_type,perturbation_value,n_fraud_originally_caught,n_fraud_still_caught_after,fraud_evasion_rate
+amount,-0.5,492,491,0.0020325203252032522
+amount,-0.3,492,491,0.0020325203252032522
+amount,-0.2,492,491,0.0020325203252032522
+amount,-0.1,492,492,0.0
+amount,0.1,492,492,0.0
+amount,0.2,492,492,0.0
+amount,0.3,492,491,0.0020325203252032522
+amount,0.5,492,491,0.0020325203252032522
+time,-6.0,492,492,0.0
+time,-3.0,492,492,0.0
+time,3.0,492,492,0.0
+time,6.0,492,492,0.0
+time,12.0,492,492,0.0

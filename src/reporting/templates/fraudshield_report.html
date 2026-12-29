@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{
+  color-scheme: light;
+  --page:#f3f6fb; --surface:#ffffff; --surface-2:#f6f8fc; --ink:#0b1f3a; --ink-2:#4b5568; --grid:#e5e9f0; --axis:#b8c0cc;
+  --border:rgba(11,31,58,.10); --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+  --s1:#0e7490; --s2:#7c3aed; --s3:#0891b2; --s4:#a78bfa; --muted:#9aa1ab;
+  --good:#0a8a1f; --warning:#b7791f; --critical:#c53030; --accent:#0e7490;
+  --hero-a:#071226; --hero-b:#0e3a52; --hero-c:#3b2a7a; --radius:14px;
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#070b18; --surface:#0f1628; --surface-2:#141d33; --ink:#e7ecff; --ink-2:#9aa7c7; --grid:#1f2a44; --axis:#33405e;
+  --border:rgba(255,255,255,.10); --shadow:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.35);
+  --s1:#22d3ee; --s2:#a78bfa; --s3:#67e8f9; --s4:#c4b5fd;
+  --good:#34d399; --warning:#fbbf24; --critical:#f87171; --accent:#22d3ee;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--ink);line-height:1.45}
+.hero{position:relative;overflow:hidden;color:#fff;padding:32px 40px 28px;
+  background:linear-gradient(120deg,var(--hero-a),var(--hero-b),var(--hero-c),var(--hero-b));background-size:300% 300%;animation:flow 18s ease infinite}
+@keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.hero h1{margin:0 0 6px;font-size:29px;background:linear-gradient(90deg,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;opacity:.9;max-width:1000px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{padding:5px 11px;border-radius:999px;font-size:12.5px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
+.verdict{display:inline-flex;gap:8px;align-items:center;margin-top:14px;padding:8px 14px;border-radius:10px;font-weight:650;font-size:14px;background:#fff;color:#111}
+.verdict i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.topbtns{position:absolute;right:26px;top:22px;display:flex;gap:8px}
+.btn{cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;padding:7px 12px;border-radius:9px;font:inherit;font-size:13px}
+.filters{position:sticky;top:0;z-index:19;background:color-mix(in srgb,var(--page) 90%,transparent);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);padding:10px 28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.fgroup{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fgroup .t{font-size:12px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
+.pill{cursor:pointer;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink-2)}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .pill.on{color:#071226}
+select.sel,input.q{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)}
+.inview{margin-left:auto;font-size:13px;color:var(--ink-2)}
+main{padding:22px 28px 60px;max-width:1500px;margin:0 auto}
+section{margin-bottom:30px}section>h2{font-size:19px;margin:0 0 4px}section>p.lead{margin:0 0 14px;color:var(--ink-2)}
+.grid{display:grid;gap:14px}.k4{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.c2{grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr))}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px}
+.card h3{margin:0 0 2px;font-size:14.5px}.card .sub{font-size:12.5px;color:var(--ink-2);margin-bottom:8px}
+.kpi .lab{font-size:12.5px;color:var(--ink-2)}.kpi .val{font-size:30px;font-weight:700;margin:4px 0 2px}.kpi .note{font-size:12px;color:var(--ink-2)}
+.chart{width:100%;height:330px}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}.reveal.shown{opacity:1;transform:none}
+table.dt{width:100%;border-collapse:collapse;font-size:13px}
+table.dt th{position:sticky;top:0;background:var(--surface-2);text-align:left;color:var(--ink-2);padding:8px 10px;border-bottom:1px solid var(--border);cursor:pointer}
+table.dt td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top;font-variant-numeric:tabular-nums}
+.tablewrap{max-height:440px;overflow:auto;border-radius:10px;border:1px solid var(--border)}
+.st{font-weight:700}.st.Pass{color:var(--good)}.st.Fail{color:var(--critical)}
+.about{border-left:4px solid var(--s2);background:var(--surface-2)}
+footer{padding:16px 28px 40px;color:var(--ink-2);font-size:12.5px;border-top:1px solid var(--border)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="topbtns"><button class="btn" id="theme" type="button">Dark / light</button><button class="btn" type="button" onclick="window.print()">Print</button></div>
+  <h1 id="h1"></h1><p id="sub"></p>
+  <div class="verdict"><i id="vdot"></i><span id="verdict"></span></div>
+  <div class="chips" id="meta"></div>
+</div>
+<div class="filters">
+  <div class="fgroup"><span class="t">Criteria</span><span class="pill on" data-s="All">All</span><span class="pill" data-s="Pass">Met</span><span class="pill" data-s="Fail">Not met</span></div>
+  <div class="fgroup" id="stageGroup" hidden><span class="t">Stage</span><select class="sel" id="stage"></select></div>
+  <div class="fgroup"><span class="t">Search</span><input class="q" id="q" placeholder="filter criteria and tables"></div>
+  <span class="inview" id="inview"></span>
+</div>
+<main>
+  <section><h2>Key indicators</h2><p class="lead">Live tiles follow the filters; the report KPIs above them are fixed and identical to every other format.</p>
+    <div class="grid k4" id="kpis"></div></section>
+  <section id="aboutSec" hidden><div class="card about"><h3 id="aboutTitle"></h3><div id="about"></div><div class="sub" id="facts" style="margin-top:8px"></div></div></section>
+  <section><h2>Charts</h2><p class="lead">Every chart is drawn from the saved notebook results named in its caption.</p><div class="grid c2" id="charts"></div></section>
+  <section><h2>Documented-threshold scorecard</h2><p class="lead">Each criterion, its threshold, where the threshold is documented, and the observed value from the saved results.</p>
+    <div class="card"><div class="tablewrap"><table class="dt" id="crit"></table></div></div></section>
+  <section id="recSec" hidden><h2>SMART recommendations</h2><div class="grid c2" id="recs"></div></section>
+  <section><h2>Tables</h2><div id="tables" class="grid"></div></section>
+  <section id="appSec" hidden><h2 id="appTitle"></h2><div class="card"><div class="tablewrap"><table class="dt" id="app"></table></div></div></section>
+</main>
+<footer id="foot"></footer>
+<script>/*__ECHARTS__*/</script>
+<script>
+const D=/*__DATA__*/;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const root=document.documentElement;
+root.dataset.theme=localStorage.getItem('fs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+$('theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';localStorage.setItem('fs-theme',root.dataset.theme);draw();};
+const H=D.hero||{};
+$('h1').textContent=H.title||document.title;$('sub').textContent=H.subtitle||'';$('verdict').textContent=H.verdict||'';
+$('vdot').style.background={good:'#0a8a1f',warning:'#d69e2e',critical:'#c53030'}[H.tone]||'#888';
+$('meta').innerHTML=(H.meta||[]).map(m=>`<span class="chip">${esc(m)}</span>`).join('');
+const ds=D.data_source;
+if(ds){$('aboutSec').hidden=false;$('aboutTitle').textContent=ds.about_title;$('about').textContent=ds.about;
+  $('facts').innerHTML=(ds.facts||[]).map(f=>`<b>${esc(f.label)}:</b> ${esc(f.value)}`).join(' &nbsp;|&nbsp; ');
+  $('appSec').hidden=false;$('appTitle').textContent=ds.appendix_title;
+  $('app').innerHTML='<tr>'+ds.table.cols.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr>'+ds.table.rows.map(r=>'<tr>'+ds.table.cols.map(c=>`<td>${esc(r[c])}</td>`).join('')+'</tr>').join('');
+  $('foot').textContent=ds.footer;}
+if(D.recommendations&&D.recommendations.length){$('recSec').hidden=false;
+  $('recs').innerHTML=D.recommendations.map(r=>`<div class="card"><h3>${esc(r.id)} ${esc(r.title)} <span class="sub">[${esc(r.priority)}]</span></h3>`+
+  ['specific','measurable','achievable','relevant','time_bound'].map(k=>`<div class="sub"><b>${k.replace('_',' ')}:</b> ${esc(r[k])}</div>`).join('')+`<div class="sub"><b>owner:</b> ${esc(r.owner)}</div></div>`).join('');}
+const C=D.criteria||[];
+const stages=[...new Set(C.map(c=>c.stage).filter(Boolean))];
+if(stages.length>1){$('stageGroup').hidden=false;$('stage').innerHTML='<option value="">All stages</option>'+stages.map(s=>`<option>${esc(s)}</option>`).join('');}
+let F={s:'All',stage:'',q:''};
+document.querySelectorAll('.pill[data-s]').forEach(p=>p.onclick=()=>{document.querySelectorAll('.pill[data-s]').forEach(x=>x.classList.remove('on'));p.classList.add('on');F.s=p.dataset.s;render();});
+$('stage').onchange=e=>{F.stage=e.target.value;render();};$('q').oninput=e=>{F.q=e.target.value.toLowerCase();render();};
+const match=o=>!F.q||JSON.stringify(o).toLowerCase().includes(F.q);
+function view(){return C.filter(c=>(F.s==='All'||c.status===F.s)&&(!F.stage||c.stage===F.stage)&&match(c));}
+function sortable(tb,cols,rows){let k=null,asc=true;const paint=()=>{const r=[...rows];if(k!==null)r.sort((a,b)=>{const x=a[k],y=b[k];return (x>y?1:x<y?-1:0)*(asc?1:-1)});
+  tb.innerHTML='<tr>'+cols.map(c=>`<th data-k="${esc(c)}">${esc(c)}</th>`).join('')+'</tr>'+r.map(o=>'<tr>'+cols.map(c=>c==='status'?`<td class="st ${esc(o[c])}">${o[c]==='Pass'?'&#10003; met':'&#10005; not met'}</td>`:`<td>${esc(o[c])}</td>`).join('')+'</tr>').join('');
+  tb.querySelectorAll('th').forEach(th=>th.onclick=()=>{asc=k===th.dataset.k?!asc:true;k=th.dataset.k;paint();});};paint();}
+function render(){const v=view();const met=v.filter(c=>c.status==='Pass').length;
+  $('inview').textContent=`${v.length} of ${C.length} criteria in view`;
+  $('kpis').innerHTML=[['Criteria in view',v.length,'after the filters'],['Met',met,'threshold met'],['Not met',v.length-met,'open items'],['Share met',v.length?Math.round(100*met/v.length)+'%':'-','of criteria in view']]
+   .map(([l,x,n])=>`<div class="card kpi"><div class="lab">${l}</div><div class="val">${x}</div><div class="note">${n}</div></div>`).join('');
+  const cols=['stage','criterion','threshold','observed','status','source'].filter(c=>C.some(o=>o[c]!==undefined));
+  sortable($('crit'),cols,v);
+  (D.tables||[]).forEach((t,i)=>{const el=$('tb'+i);if(el)sortable(el,t.cols,t.rows.filter(match));});
+  draw();}
+$('tables').innerHTML=(D.tables||[]).map((t,i)=>`<div class="card reveal"><h3>${esc(t.title)}</h3><div class="sub">${esc(t.note||'')}</div><div class="tablewrap"><table class="dt" id="tb${i}"></table></div></div>`).join('');
+$('charts').innerHTML=(D.charts||[]).map((c,i)=>`<div class="card reveal"><h3>${esc(c.title)}</h3><div class="sub">${esc(c.sub||'')}</div><div class="chart" id="ch${i}"></div></div>`).join('');
+const inst=[];
+function css(v){return getComputedStyle(root).getPropertyValue(v).trim();}
+function draw(){if(!window.echarts)return;const pal=[css('--s1'),css('--s2'),css('--s3'),css('--s4')];
+  (D.charts||[]).forEach((c,i)=>{const el=$('ch'+i);if(!el)return;let ch=inst[i];if(ch)ch.dispose();ch=inst[i]=echarts.init(el);
+   const ax={axisLine:{lineStyle:{color:css('--axis')}},axisLabel:{color:css('--ink-2')},splitLine:{lineStyle:{color:css('--grid')}}};
+   let opt;
+   if(c.kind==='pie'){opt={color:pal,tooltip:{trigger:'item'},legend:{bottom:0,textStyle:{color:css('--ink-2')}},series:[{type:'pie',radius:['45%','70%'],data:c.categories.map((n,j)=>({name:n,value:c.series[0].data[j]})),label:{color:css('--ink')}}]};}
+   else{const h=c.kind==='hbar';const cat={type:'category',data:c.categories,...ax};const val={type:'value',name:c.unit||'',nameTextStyle:{color:css('--ink-2')},...ax};
+     opt={color:pal,animationDuration:900,tooltip:{trigger:'axis'},legend:{top:0,textStyle:{color:css('--ink-2')}},grid:{left:h?150:60,right:30,top:36,bottom:50},
+      xAxis:h?val:cat,yAxis:h?cat:val,
+      series:c.series.map((s,j)=>({name:s.name,type:c.kind==='line'?'line':'bar',data:s.data,smooth:true,
+        markLine:(j===0&&c.markLine!=null)?{symbol:'none',data:[h?{xAxis:c.markLine}:{yAxis:c.markLine}],lineStyle:{color:css('--critical'),type:'dashed'},label:{formatter:c.markLabel||'threshold',color:css('--critical')}}:undefined}))};}
+   ch.setOption(opt);});}
+addEventListener('resize',()=>inst.forEach(c=>c&&c.resize()));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('shown');io.unobserve(e.target);}}));
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+render();
+</script>
+</body>
+</html>

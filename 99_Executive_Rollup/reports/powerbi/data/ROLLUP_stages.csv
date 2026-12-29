@@ -1,0 +1,5 @@
+stage,name,met,total,verdict,feed SHA-256,not met
+S1,Model build,3,4,CHAMPION SELECTED - benchmark precision difference open,02554992c032095b,1
+S2,Validation and monitoring,7,9,VALIDATED WITH OPEN DRIFT ALERTS,4d8223f1b1a51805,2
+S3,Governance,5,9,SIGN-OFF PACKAGE READY - HUMAN APPROVAL PENDING,eefde2c66b45ca33,4
+S4,Executive reporting,2,2,COMPLETE - ALL EXECUTIVE DELIVERABLES PUBLISHED,71c07c120e5a91b8,0

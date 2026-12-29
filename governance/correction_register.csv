@@ -1,0 +1,8 @@
+version,figure,old,new,why,evidence
+1.1.0,README precision / recall,69.64% / 82.52%,69.5% / 82.9%,README now reads the notebooks' saved results (final run),CHANGELOG.md
+1.1.0,README savings vs no model,"€199,450.76 (≈ $231,203.32)","€199,995.35 (≈ $231,834.61)",same,CHANGELOG.md
+1.1.0,README p99 server latency,0.38 ms,0.97 ms,same (latest notebook 04 run),CHANGELOG.md
+1.1.0,README models screened,6-model screening,5 models,notebook 01 screened 5 (stage_a),CHANGELOG.md
+1.2.1,First-run documents: precision,69.64%,69.51%,first-run documents archived (reports/archive/),CHANGELOG.md
+1.2.1,First-run documents: savings,"€199,450.76","€199,995.35",same,CHANGELOG.md
+1.2.1,First-run documents: materiality tier,Tier 1,Tier 2,same,CHANGELOG.md

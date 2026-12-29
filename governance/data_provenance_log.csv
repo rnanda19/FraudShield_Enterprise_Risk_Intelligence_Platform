@@ -1,0 +1,7 @@
+step,what,rows,when,evidence
+source,Kaggle mlg-ulb/creditcardfraud downloaded to data/raw/creditcard.csv (not committed),284807,,data/raw/README_DOWNLOAD_CSV.md
+notebook 01 load,"284,807 rows, 492 frauds, 1081 duplicate rows retained",284807,,reports/nb1_results/nb1_final_results.json
+notebook 03 drift check,"tier 1, any alert True",284807,2026-09-13T16:15:29.219846+00:00,reports/nb3_results/drift_history.jsonl
+notebook 03 drift check,"tier 1, any alert True",284807,2026-09-13T16:15:44.349764+00:00,reports/nb3_results/drift_history.jsonl
+notebook 07 data-quality gate,all checks passed True,284807,2026-09-13T16:54:20.906907+00:00,reports/nb7_results/data_quality_history.jsonl
+notebook 07 data-quality gate,all checks passed True,284807,2026-09-13T16:58:09.232858+00:00,reports/nb7_results/data_quality_history.jsonl

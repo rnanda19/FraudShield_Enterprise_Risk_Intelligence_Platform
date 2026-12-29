@@ -1,0 +1,70 @@
+{
+  "random_seed": 42,
+  "notebooks": [
+    "01_fraud_detection_full_analysis_SINGLE_CHUNK.ipynb",
+    "02_fraud_detection_validation_deployment.ipynb",
+    "03_fraud_detection_continuous_monitoring.ipynb",
+    "04_fraud_detection_serving_consistency_latency.ipynb",
+    "05_fraud_detection_deepened_stress_testing.ipynb",
+    "06_fraud_detection_model_tiering_matrix.ipynb",
+    "07_fraud_detection_bcbs239_data_governance.ipynb",
+    "08_fraud_detection_regulatory_inference_logging_oversight.ipynb",
+    "09_fraud_detection_governance_dry_run.ipynb",
+    "10_fraud_detection_command_center_dashboard.ipynb",
+    "11_fraud_detection_executive_rollup_reports.ipynb",
+    "12_fraud_detection_ultimate_word_report.ipynb",
+    "13_fraud_detection_worldclass_dashboard.ipynb"
+  ],
+  "results_dir": "reports/nbN_results/",
+  "data_env_var": "FRAUDSHIELD_DATA",
+  "decision_threshold": 0.04430724903309097,
+  "cost_model": {
+    "missed_fraud_multiplier": 4.41,
+    "false_alarm_pct_of_amount": 9.2,
+    "sources": [
+      "LexisNexis True Cost of Fraud",
+      "Aite-Novarica/Statista via Riskified"
+    ]
+  },
+  "eur_to_usd_rate": 1.1592,
+  "units": {
+    "S1": {
+      "folder": "S1_Model_Build",
+      "name": "Model build",
+      "notebooks": [
+        "01"
+      ]
+    },
+    "S2": {
+      "folder": "S2_Validation_Monitoring",
+      "name": "Validation and monitoring",
+      "notebooks": [
+        "02",
+        "03",
+        "04",
+        "05"
+      ]
+    },
+    "S3": {
+      "folder": "S3_Governance",
+      "name": "Governance",
+      "notebooks": [
+        "06",
+        "07",
+        "08",
+        "09"
+      ]
+    },
+    "S4": {
+      "folder": "S4_Executive_Reporting",
+      "name": "Executive reporting",
+      "notebooks": [
+        "10",
+        "11",
+        "12",
+        "13"
+      ]
+    }
+  },
+  "runtime": "src/runtime/nb_runtime.py (92% CPU/RAM caps, 10-minute / 20 s hold gated at 50 C)"
+}

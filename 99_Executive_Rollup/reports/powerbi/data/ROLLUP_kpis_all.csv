@@ -1,0 +1,28 @@
+stage,indicator,value,note
+S1,Champion model,CatBoost,best of 5 models screened
+S1,CV PR-AUC,0.848,5-fold; 95% interval 0.816 to 0.878
+S1,Out-of-time PR-AUC,0.769,"earlier train, later test - disclosed"
+S1,Precision,69.5%,"179 false alarms in 284,807"
+S1,Recall,82.9%,408 of 492 frauds caught
+S1,Cost-optimal threshold,0.0443,minimises missed-fraud plus false-alarm cost
+S1,Savings vs no model,€200.0K,≈ $231.8K
+S1,Fraud cost cut,75.4%,vs no model; 10.8% below the 0.5 threshold
+S2,Gate 1 structural checks,5 / 5,"schema, nulls, binary label, no leakage"
+S2,CV stability (fold std),0.0180,limit 0.03
+S2,Max feature PSI,1.43,V1; drift alert raised (limit 0.25)
+S2,Training-serving difference,0.0,API vs direct on 500 rows
+S2,p95 latency,0.82 ms,p99 0.97 ms in-process
+S2,Evasion within budget,0.61%,3 of 492 frauds at up to 90% amount cut
+S2,Severe stress loss,€782.4K,≈ $907.0K; ASSUMPTION scenario
+S2,Worst grid loss,€1.39M,"≈ $1.61M at 4x volume, 8x fraud rate"
+S3,Materiality tier,Tier 2,composite score 5 of 9
+S3,Data-quality gate,6 / 6,"checks pass on 284,807 rows"
+S3,BCBS 239 groups,4 evidenced,"2 limitation disclosed, of 6"
+S3,Human-review band,51,transactions (0.018%) within ±0.02 of the threshold
+S3,Inference log records,551,"SHA-256 feature hashes, never raw values"
+S3,Governance sign-off,21 / 30,checks pass; human approval fields left blank
+S4,Command Center sections,11,9 upstream result sets
+S4,World-class dashboard sections,17,6 chart types
+S4,Executive formats (notebook 11),3,"PDF, PPTX, XLSX"
+S4,Role decisions,8,"3 Go, 5 Conditional, 0 Hold"
+S4,Word report decisions,8,same role decisions as notebook 11
