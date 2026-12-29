@@ -20,6 +20,10 @@ Prometheus evaluates `deploy/observability/alerts.yml` every 15 s; Alertmanager 
 
 Request ids: every response carries `X-Request-ID`, and every log line has `request_id`, so a complaint about one
 decision can be traced: `kubectl -n fraud-risk logs -l app.kubernetes.io/name=fraudshield-api | grep '<id>'`.
+Log lines name the caller only by `client_ref` (one-way, so nothing from the key configuration reaches the logs);
+find a client's reference with
+`python -c "import hashlib,sys; print('c-'+hashlib.sha256(sys.argv[1].encode()).hexdigest()[:10])" analyst-ui`.
+Metrics (`fs_client_requests_total`, `fs_rate_limited_total`) use the readable client name.
 
 **Alert destination:** put the webhook address in `deploy/observability/alertmanager/secrets/webhook-url` (Docker
 Compose; the folder is git-ignored) or create the Kubernetes secret `alertmanager-webhook` with a `webhook-url` key

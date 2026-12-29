@@ -186,8 +186,10 @@ python scripts/build_site.py               # refreshes the website and the READM
 | `GET /model_info` | version, threshold and why it was chosen, required features |
 | `GET /health` · `GET /ready` · `GET /metrics` | liveness, readiness (200 only with the verified model) and Prometheus metrics (open, no key) |
 
-Measured on the cloud test machine (300 requests, one client): p95 (95th percentile) **2.7 ms** per transaction,
-**9.1 ms** with SHAP explanations, **117 ms** for a batch of 1,000.
+Load test in CI on every pull request (k6, one pod with one worker, **200 requests/s for 60 s, 12,000 requests**):
+**0 errors**, p95 (95th percentile) **2.8 ms** per transaction and **9.1 ms** with SHAP explanations - far inside
+the 50 ms objective, which the test enforces. A batch of 1,000 scores in about 117 ms. The OWASP ZAP scan of the
+running API passes 119 rules with no High or Medium finding.
 
 ## 🤖 AI agents (MCP)
 
