@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fraud-risk
+  labels:
+    app.kubernetes.io/part-of: fraudshield
+    pod-security.kubernetes.io/enforce: restricted

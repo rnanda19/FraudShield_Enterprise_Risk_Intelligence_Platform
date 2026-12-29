@@ -1,3 +1,6 @@
+> **Historical record (September 2026).** This is the readiness review as written during the original build and is
+> kept unchanged for provenance. The current state is in [ROADMAP.md](../ROADMAP.md) and the [README](../README.md).
+
 # Fraud Detection Platform — v7.0 Honest Readiness & Score Report
 
 **Date:** September 13, 2026

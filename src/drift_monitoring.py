@@ -10,9 +10,10 @@ time (Section 21 Phase 8) to build a genuine drift history.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 import pandas as pd
-from dataclasses import dataclass
 from scipy.stats import ks_2samp
 
 # Tier 1 alert thresholds — from Section 9 of the Master Playbook.
@@ -51,8 +52,7 @@ class DriftReport:
         return any(self.alerts.values())
 
 
-def population_stability_index(expected: np.ndarray, actual: np.ndarray,
-                                n_bins: int = 10) -> float:
+def population_stability_index(expected: np.ndarray, actual: np.ndarray, n_bins: int = 10) -> float:
     """
     Real PSI computation between a training-time ('expected') and current
     ('actual') distribution of one feature. PSI > 0.25 is the Tier 1 alert
@@ -94,9 +94,7 @@ def compute_drift_report(
     on matters far less than drift on the ones driving its decisions.
     """
     feature_psi = {
-        feat: population_stability_index(
-            training_features[feat].values, current_features[feat].values
-        )
+        feat: population_stability_index(training_features[feat].values, current_features[feat].values)
         for feat in top_features
     }
 

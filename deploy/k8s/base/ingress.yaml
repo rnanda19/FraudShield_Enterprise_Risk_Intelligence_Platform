@@ -1,0 +1,22 @@
+# One HTTPS entry point (TLS terminated at the ingress controller) with a request-rate limit.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fraudshield-api
+  annotations:
+    nginx.ingress.kubernetes.io/limit-rps: "100"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [fraudshield.example.com]
+      secretName: fraudshield-tls
+  rules:
+    - host: fraudshield.example.com
+      http:
+        paths:
+          - path: /score
+            pathType: Prefix
+            backend: {service: {name: fraudshield-api, port: {number: 8000}}}
+          - path: /model_info
+            pathType: Prefix
+            backend: {service: {name: fraudshield-api, port: {number: 8000}}}

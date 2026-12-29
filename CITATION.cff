@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you refer to this platform or its methods, please cite it as below."
+title: "FraudShield: cost-aware card-fraud detection with model governance, a secured scoring API and MLOps"
+type: software
+authors:
+  - given-names: Nandagopal
+    alias: rnanda19
+version: 1.1.0
+date-released: "2026-12-29"
+license-url: "https://github.com/rnanda19/FraudShield_Enterprise_Risk_Intelligence_Platform/blob/main/LICENSE"
+repository-code: "https://github.com/rnanda19/FraudShield_Enterprise_Risk_Intelligence_Platform"
+url: "https://rnanda19.github.io/FraudShield_Enterprise_Risk_Intelligence_Platform/"
+keywords: [fraud detection, card fraud, CatBoost, cost-sensitive learning, SHAP, model risk management, BCBS 239, MLOps]
+references:
+  - type: data
+    title: "Credit Card Fraud Detection"
+    authors:
+      - name: "Machine Learning Group, Université Libre de Bruxelles"
+    url: "https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud"
+    year: 2013

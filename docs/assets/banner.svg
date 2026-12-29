@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+  <title>FraudShield - enterprise card-fraud intelligence</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b18"/><stop offset=".55" stop-color="#0d1430"/><stop offset="1" stop-color="#170d2c"/>
+    </linearGradient>
+    <linearGradient id="tx" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+    <radialGradient id="g1" cx=".15" cy=".1" r=".6"><stop offset="0" stop-color="#38bdf8" stop-opacity=".35"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2" cx=".9" cy=".2" r=".55"><stop offset="0" stop-color="#a78bfa" stop-opacity=".35"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g3" cx=".7" cy="1.1" r=".6"><stop offset="0" stop-color="#f472b6" stop-opacity=".25"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity=".04"/></pattern>
+  </defs>
+  <rect width="1280" height="320" fill="url(#bg)"/>
+  <rect width="1280" height="320" fill="url(#grid)"/>
+  <rect width="1280" height="320" fill="url(#g1)"/><rect width="1280" height="320" fill="url(#g2)"/><rect width="1280" height="320" fill="url(#g3)"/>
+
+  <!-- decorative cost-vs-threshold curve with the cost-optimal point -->
+  <g transform="translate(760 60)" opacity=".95">
+    <path d="M0 20 C60 150 120 178 170 186 S260 150 320 110 S420 40 480 18" fill="none" stroke="url(#tx)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M0 20 C60 150 120 178 170 186 S260 150 320 110 S420 40 480 18 L480 200 L0 200 Z" fill="url(#tx)" opacity=".08"/>
+    <line x1="170" y1="186" x2="170" y2="206" stroke="#f472b6" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="170" cy="186" r="8" fill="#0d1430" stroke="#f472b6" stroke-width="3"/>
+    <text x="170" y="224" fill="#fbcfe8" font-size="12" text-anchor="middle">cost-optimal threshold</text>
+    <text x="0" y="224" fill="#9aa7c7" font-size="12">0</text>
+    <text x="480" y="224" fill="#9aa7c7" font-size="12" text-anchor="end">1</text>
+  </g>
+
+  <text x="64" y="92" fill="#9aa7c7" font-size="15" letter-spacing="4" font-weight="600">ENTERPRISE AI · FRAUD RISK INTELLIGENCE</text>
+  <text x="62" y="152" fill="url(#tx)" font-size="54" font-weight="800" letter-spacing="-1">FraudShield</text>
+  <text x="64" y="192" fill="#d5ddf5" font-size="20">Cost-aware fraud detection · SHAP · governed · live API</text>
+
+  <g font-size="13" font-weight="600">
+    <rect x="64" y="226" width="160" height="32" rx="16" fill="#38bdf8" fill-opacity=".16" stroke="#38bdf8" stroke-opacity=".6"/>
+    <text x="144" y="247" text-anchor="middle" fill="#bae6fd">CatBoost champion</text>
+    <rect x="234" y="226" width="150" height="32" rx="16" fill="#a78bfa" fill-opacity=".16" stroke="#a78bfa" stroke-opacity=".6"/>
+    <text x="309" y="247" text-anchor="middle" fill="#ddd6fe">5 report formats</text>
+    <rect x="394" y="226" width="132" height="32" rx="16" fill="#34d399" fill-opacity=".16" stroke="#34d399" stroke-opacity=".6"/>
+    <text x="460" y="247" text-anchor="middle" fill="#a7f3d0">secured API</text>
+    <rect x="536" y="226" width="120" height="32" rx="16" fill="#f472b6" fill-opacity=".16" stroke="#f472b6" stroke-opacity=".6"/>
+    <text x="596" y="247" text-anchor="middle" fill="#fbcfe8">MCP agents</text>
+  </g>
+</svg>

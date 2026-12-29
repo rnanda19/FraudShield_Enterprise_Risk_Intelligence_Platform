@@ -14,17 +14,19 @@ from __future__ import annotations
 
 # --- WARP thread-ceiling: must run before importing xgboost/lightgbm/etc. ---
 import os
+
 _N_THREADS = max(1, int(os.cpu_count() * 0.92 // 1)) if os.cpu_count() else 4
 os.environ.setdefault("OMP_NUM_THREADS", str(_N_THREADS))
 os.environ.setdefault("OPENBLAS_NUM_THREADS", str(_N_THREADS))
 os.environ.setdefault("MKL_NUM_THREADS", str(_N_THREADS))
 # ---------------------------------------------------------------------------
 
+from dataclasses import dataclass, field
+
 import numpy as np
 import pandas as pd
-from dataclasses import dataclass, field
-from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.metrics import average_precision_score
+from sklearn.model_selection import StratifiedKFold, train_test_split
 
 RANDOM_SEED = 42
 
@@ -39,7 +41,7 @@ EXTERNAL_BENCHMARK_REFERENCE = {
     "recall": 0.7467,
     "f1": 0.8296,
     "source": "Published comparative result on the ULB/Kaggle credit-card dataset "
-              "(see Master Playbook Section 19.4 for citation)",
+    "(see Master Playbook Section 19.4 for citation)",
 }
 
 
@@ -80,8 +82,11 @@ def run_stage_a_screening(
 
 
 def run_stage_b_cv(
-    X: pd.DataFrame, y: pd.Series, top_2_candidates: dict[str, object],
-    n_splits: int = 5, n_bootstrap: int = 1000,
+    X: pd.DataFrame,
+    y: pd.Series,
+    top_2_candidates: dict[str, object],
+    n_splits: int = 5,
+    n_bootstrap: int = 1000,
 ) -> dict[str, StageBResult]:
     """
     Real 5-fold CV on only the top-2 Stage A candidates, plus a bootstrap
@@ -124,8 +129,12 @@ def select_champion(stage_b_results: dict[str, StageBResult]) -> str:
 
 
 def temporal_split_validation(
-    df: pd.DataFrame, time_col: str, feature_cols: list[str], label_col: str,
-    model: object, train_fraction: float = 0.75,
+    df: pd.DataFrame,
+    time_col: str,
+    feature_cols: list[str],
+    label_col: str,
+    model: object,
+    train_fraction: float = 0.75,
 ) -> float:
     """
     v2.0 addition: a genuine time-based split using the dataset's real Time
@@ -153,11 +162,15 @@ def compare_to_external_benchmark(real_precision: float, real_recall: float) -> 
     precision_gap = real_precision - ref["precision"]
     recall_gap = real_recall - ref["recall"]
     return {
-        "your_precision": real_precision, "reference_precision": ref["precision"],
+        "your_precision": real_precision,
+        "reference_precision": ref["precision"],
         "precision_gap": precision_gap,
-        "your_recall": real_recall, "reference_recall": ref["recall"],
+        "your_recall": real_recall,
+        "reference_recall": ref["recall"],
         "recall_gap": recall_gap,
         "investigate_flag": abs(precision_gap) > 0.15 or abs(recall_gap) > 0.15,
-        "note": ("Large positive gaps may indicate leakage; large negative "
-                 "gaps may indicate a bug — investigate before trusting either."),
+        "note": (
+            "Large positive gaps may indicate leakage; large negative "
+            "gaps may indicate a bug — investigate before trusting either."
+        ),
     }

@@ -13,13 +13,13 @@ RANDOM_SEED = 42 is used everywhere per the standing reproducibility rule.
 
 from __future__ import annotations
 
-import numpy as np
-import pandas as pd
 from dataclasses import dataclass, field
 from typing import Callable
 
+import numpy as np
+import pandas as pd
+from sklearn.metrics import average_precision_score
 from sklearn.model_selection import StratifiedKFold
-from sklearn.metrics import average_precision_score, precision_recall_curve
 
 RANDOM_SEED = 42
 
@@ -27,6 +27,7 @@ RANDOM_SEED = 42
 @dataclass
 class ImbalanceStrategyResult:
     """Real, per-fold result for one imbalance-handling strategy."""
+
     strategy_name: str
     fold_pr_auc: list[float] = field(default_factory=list)
 
@@ -48,10 +49,13 @@ def get_class_weight(y: pd.Series) -> dict:
     return weights
 
 
-def best_threshold_by_cost(y_true: np.ndarray, y_scores: np.ndarray,
-                            fn_cost_per_dollar_lost: float,
-                            fp_cost_multiplier_vs_fraud: float,
-                            amounts: np.ndarray) -> dict:
+def best_threshold_by_cost(
+    y_true: np.ndarray,
+    y_scores: np.ndarray,
+    fn_cost_per_dollar_lost: float,
+    fp_cost_multiplier_vs_fraud: float,
+    amounts: np.ndarray,
+) -> dict:
     """
     Threshold-moving: choose the decision threshold that minimizes real total
     cost, using the two sourced real-world multipliers from Section 10 of the
@@ -64,7 +68,7 @@ def best_threshold_by_cost(y_true: np.ndarray, y_scores: np.ndarray,
     finds the real threshold that minimizes (FN_cost + FP_cost) on your own
     real validation data.
 
-    WARP-vectorized (real bug fixed this session): the original implementation
+    WARP-vectorized (real bug fixed in September 2026): the original implementation
     looped over every candidate threshold from precision_recall_curve in
     Python, recomputing boolean masks and sums over the FULL array each time —
     O(n) work per threshold x O(n) thresholds (one per unique score) = O(n^2).
@@ -91,8 +95,8 @@ def best_threshold_by_cost(y_true: np.ndarray, y_scores: np.ndarray,
     total_fraud_amt = fraud_amt_cum[-1]
 
     # For "flag the top k highest-scoring rows", vectorized over every k = 1..n:
-    fn_amt = total_fraud_amt - fraud_amt_cum   # real fraud amount missed (not in top k)
-    fp_amt = legit_amt_cum                     # real legitimate amount flagged (in top k)
+    fn_amt = total_fraud_amt - fraud_amt_cum  # real fraud amount missed (not in top k)
+    fp_amt = legit_amt_cum  # real legitimate amount flagged (in top k)
     total_cost = fn_amt * fn_cost_per_dollar_lost + fp_amt * fp_cost_multiplier_vs_fraud / 100.0
 
     # Only evaluate at the boundary between distinct score values, so a tie
@@ -149,34 +153,28 @@ def compare_imbalance_strategies(
         model_cw = build_model_fn(cw)
         model_cw.fit(X_train, y_train)
         scores_cw = model_cw.predict_proba(X_val)[:, 1]
-        results["class_weighting"].fold_pr_auc.append(
-            average_precision_score(y_val, scores_cw)
-        )
+        results["class_weighting"].fold_pr_auc.append(average_precision_score(y_val, scores_cw))
 
         # --- Strategy 2: threshold-moving on the unmodified distribution ---
         model_tm = build_model_fn(None)
         model_tm.fit(X_train, y_train)
         scores_tm = model_tm.predict_proba(X_val)[:, 1]
-        results["threshold_moving"].fold_pr_auc.append(
-            average_precision_score(y_val, scores_tm)
-        )
+        results["threshold_moving"].fold_pr_auc.append(average_precision_score(y_val, scores_tm))
 
         # --- Strategy 3: SMOTE, applied ONLY to this fold's training split ---
         try:
             from imblearn.over_sampling import SMOTE
+
             smote = SMOTE(random_state=RANDOM_SEED)
             X_res, y_res = smote.fit_resample(X_train, y_train)
         except ImportError as exc:
             raise ImportError(
-                "imbalanced-learn is required for the resampling strategy: "
-                "pip install imbalanced-learn"
+                "imbalanced-learn is required for the resampling strategy: " "pip install imbalanced-learn"
             ) from exc
         model_sm = build_model_fn(None)
         model_sm.fit(X_res, y_res)
         scores_sm = model_sm.predict_proba(X_val)[:, 1]
-        results["resampling_smote"].fold_pr_auc.append(
-            average_precision_score(y_val, scores_sm)
-        )
+        results["resampling_smote"].fold_pr_auc.append(average_precision_score(y_val, scores_sm))
 
     return results
 

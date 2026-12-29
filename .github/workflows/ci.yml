@@ -1,40 +1,135 @@
 name: CI
-
 on:
   push:
-    branches: [master, main]
+    branches: [main]
   pull_request:
-    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CODE: src tests scripts deployment agents mlops orchestration
 
 jobs:
-  notebook-syntax:
-    name: Notebook syntax check
+  quality:
+    name: Lint and type-check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: black --check $CODE
+      - run: isort --check-only $CODE
+      - run: flake8 $CODE
+      - run: mypy
+
+  tests:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      # the tests score the real champion model in deployment/model and read the notebooks' saved results
+      - run: pytest --junitxml=pytest-report.xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pytest-report-${{ matrix.python-version }}
+          path: pytest-report.xml
+
+  notebooks:
+    name: Notebook syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - run: pip install nbformat
       - run: python scripts/check_notebook_syntax.py
 
-  smoke-tests:
-    name: Code-correctness smoke tests (synthetic data only)
+  site:
+    name: Website and README are current
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
-      - run: pip install -r requirements.txt
-      - run: pip install pytest==9.1.1
-      - name: src/ module smoke test
-        working-directory: tests
+          python-version: "3.12"
+      - run: python scripts/build_site.py --check
+
+  infrastructure:
+    name: Compose, Kubernetes and dashboard validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: docker compose config
+        run: FRAUDSHIELD_API_KEY=ci docker compose config -q
+      - name: Install kustomize and kubeconform
         run: |
-          cp ../src/*.py .
-          python _smoke_test.py
-      - name: FastAPI service smoke test
-        working-directory: tests
+          curl -fsSL https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.6.0/kustomize_v5.6.0_linux_amd64.tar.gz | tar -xz
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz | tar -xz
+      - name: Validate Kubernetes manifests (base and production)
+        # schemas come from raw.githubusercontent.com, which throttles shared runners: cache them and retry
         run: |
-          cp ../deployment/app.py .
-          pytest test_app_smoke.py -v
+          mkdir -p .kubeconform-cache
+          for k in deploy/k8s/base deploy/k8s/overlays/production; do
+            ./kustomize build "$k" > rendered.yaml
+            for attempt in 1 2 3 4; do
+              if ./kubeconform -strict -summary -kubernetes-version 1.31.0 -cache .kubeconform-cache rendered.yaml; then
+                break
+              fi
+              if [ "$attempt" = 4 ]; then exit 1; fi
+              echo "schema download failed - retry $attempt in $((attempt * 15)) s"; sleep $((attempt * 15))
+            done
+          done
+      - name: Grafana dashboard, Prometheus config and alert rules are valid
+        run: |
+          python -c "import json; d=json.load(open('deploy/observability/grafana/dashboards/fraudshield.json')); assert d['panels']"
+          docker run --rm -v "$PWD/deploy/observability:/etc/prometheus:ro" --entrypoint promtool \
+            prom/prometheus:v3.5.0 check config /etc/prometheus/prometheus.yml
+
+  docker:
+    name: Container (scoring API)
+    # build the image exactly as deployed and check that it starts, scores, answers /health and exposes /metrics
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: deployment
+          file: deployment/Dockerfile
+          tags: fraudshield-api:ci
+          load: true
+          cache-from: type=gha,scope=fraudshield-api
+          cache-to: type=gha,mode=max,scope=fraudshield-api
+      - run: |
+          docker run -d --name svc -p 8000:8000 -e FRAUDSHIELD_API_KEY=ci-key fraudshield-api:ci
+          for i in $(seq 1 45); do
+            if curl -fs http://127.0.0.1:8000/health; then
+              curl -fs http://127.0.0.1:8000/metrics | grep -q fs_requests_total
+              code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/model_info)
+              test "$code" = 401
+              curl -fs -H "X-API-Key: ci-key" http://127.0.0.1:8000/model_info | grep -q threshold
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs svc
+          exit 1

@@ -15,8 +15,8 @@ executed here — run it yourself and treat its printed output as your real
 Section 2/18 evidence.
 """
 
-import pandas as pd
 import numpy as np
+import pandas as pd
 
 RANDOM_SEED = 42
 np.random.seed(RANDOM_SEED)
@@ -38,10 +38,14 @@ def load_and_verify(path: str = DATA_PATH) -> pd.DataFrame:
     print(f"Duplicate rows: {df.duplicated().sum()}")
     print(f"Class balance:\n{df['Class'].value_counts()}")
     print(f"Class balance (%):\n{(df['Class'].value_counts(normalize=True) * 100).round(4)}")
-    print(f"Time range: {df['Time'].min()} to {df['Time'].max()} seconds "
-          f"(~{(df['Time'].max() - df['Time'].min()) / 3600:.1f} hours)")
-    print(f"Amount: mean={df['Amount'].mean():.2f}, median={df['Amount'].median():.2f}, "
-          f"max={df['Amount'].max():.2f}")
+    print(
+        f"Time range: {df['Time'].min()} to {df['Time'].max()} seconds "
+        f"(~{(df['Time'].max() - df['Time'].min()) / 3600:.1f} hours)"
+    )
+    print(
+        f"Amount: mean={df['Amount'].mean():.2f}, median={df['Amount'].median():.2f}, "
+        f"max={df['Amount'].max():.2f}"
+    )
     return df
 
 
@@ -65,8 +69,10 @@ def investigate_duplicates(df: pd.DataFrame) -> dict:
     print("=" * 70)
     for k, v in report.items():
         print(f"{k}: {v}")
-    print("Decision to drop or retain must be made and justified here, in writing, "
-          "based on the real evidence above — not assumed either way.")
+    print(
+        "Decision to drop or retain must be made and justified here, in writing, "
+        "based on the real evidence above — not assumed either way."
+    )
     return report
 
 
@@ -83,5 +89,7 @@ if __name__ == "__main__":
     df = load_and_verify()
     investigate_duplicates(df)
     class_imbalance_summary(df)
-    print("\nNotebook 01 starter complete. Paste the printed output above back "
-          "as your real Section 2/18 evidence.")
+    print(
+        "\nNotebook 01 starter complete. Paste the printed output above back "
+        "as your real Section 2/18 evidence."
+    )

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CI-invoked structural/syntax check for every notebook in this repo.
 
-Does NOT execute any notebook (this project's standing rule: Claude/CI never
+Does NOT execute any notebook (this project's standing rule: CI never
 runs the real pipeline against real data — only the user's own machine does).
 Checks only that:
   1. every .ipynb under notebooks/ is valid JSON / valid nbformat,
@@ -9,14 +9,15 @@ Checks only that:
 
 Exit code 0 = all notebooks pass; 1 = at least one failure (details printed).
 """
+
 import ast
 import sys
 from pathlib import Path
 
 try:
     import nbformat
-except ImportError:
-    nbformat = None
+except ImportError:  # pragma: no cover - CI installs nbformat
+    nbformat = None  # type: ignore[assignment]
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 NOTEBOOKS_DIR = REPO_ROOT / "notebooks"
@@ -30,6 +31,7 @@ def check_notebook(path: Path) -> list[str]:
             cells = nb.cells
         else:
             import json
+
             nb = json.loads(path.read_text(encoding="utf-8"))
             cells = nb.get("cells", [])
     except Exception as e:  # noqa: BLE001
@@ -43,7 +45,7 @@ def check_notebook(path: Path) -> list[str]:
         if isinstance(source, list):
             source = "".join(source)
         try:
-            ast.parse(source)
+            ast.parse(str(source or ""))
         except SyntaxError as e:
             errors.append(f"cell {i}: SyntaxError: {e}")
     return errors

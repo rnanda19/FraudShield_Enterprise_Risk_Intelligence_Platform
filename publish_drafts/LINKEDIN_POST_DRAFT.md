@@ -18,7 +18,7 @@ A few things I focused on that I think matter more than raw accuracy in a real b
 
 → I built and ran a real BCBS 239 data-governance mapping and a four-tier governance sign-off dry-run (Technical Lead → Model Risk Manager → CCO → Business Owner) — every Approve/Reject checkbox and signature field is deliberately left blank in the repo, because a model producing its own sign-off would defeat the point of having one.
 
-Champion model: CatBoost. Precision/recall at the cost-optimal threshold: 69.64% / 82.52%.
+Champion model: CatBoost. Precision/recall at the cost-optimal threshold: 69.51% / 82.93%.
 
 Full pipeline, governance templates, and an honest readiness scorecard (currently 8.89/10, with the remaining gaps named explicitly, not glossed over): https://github.com/rnanda19/FraudShield_Enterprise_Risk_Intelligence_Platform
 

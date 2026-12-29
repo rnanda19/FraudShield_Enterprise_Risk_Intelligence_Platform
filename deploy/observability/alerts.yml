@@ -1,0 +1,46 @@
+# Alert rules for the FraudShield scoring API (evaluated every 15 s).
+# Objectives: p95 latency under 50 ms, no server errors, and a flag rate near the validated operating point.
+groups:
+  - name: fraudshield
+    rules:
+      - alert: ScoringServiceDown
+        expr: up{job="fraudshield"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.instance }} is not answering"
+          description: "Prometheus could not scrape the fraud scoring API for 1 minute. Transactions are not being scored."
+      - alert: ScoringLatencyAboveSLO
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(fs_request_seconds_bucket{route=~"/score.*"}[5m]))) > 0.05
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Fraud scoring p95 latency above 50 ms"
+          description: "p95 latency is {{ $value | humanizeDuration }} over the last 5 minutes (objective 50 ms)."
+      - alert: ScoringServerErrors
+        expr: |
+          sum(rate(fs_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(fs_requests_total[5m])), 1e-9) > 0.01
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Fraud scoring returns server errors"
+          description: "More than 1% of requests failed with 5xx in the last 5 minutes."
+      - alert: FlagRateDrift
+        # validated flag rate at the cost-optimal threshold: 587 of 284,807 transactions = 0.21% (notebook 01);
+        # alert when the live rate runs above 5x that for 30 minutes - a sign of data drift or an attack
+        expr: |
+          sum(rate(fs_decisions_total{decision="FLAG"}[30m])) / clamp_min(sum(rate(fs_decisions_total[30m])), 1e-9) > 0.0103
+          and sum(rate(fs_decisions_total[30m])) > 0.1
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: "Fraud flag rate {{ $value | humanizePercentage }} - more than 5x the validated 0.21%"
+          description: "Check the drift monitor (notebook 03) before trusting further decisions."
+      - alert: UnauthorisedRequestSpike
+        expr: sum(rate(fs_requests_total{status="401"}[5m])) > 1
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "More than 1 rejected request per second"
+          description: "Requests without a valid X-API-Key - a misconfigured client or a probing attempt."

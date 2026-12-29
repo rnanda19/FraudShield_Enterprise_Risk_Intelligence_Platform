@@ -1,0 +1,5 @@
+# build context = deployment/: only app.py, requirements-api.txt and model/ are needed
+__pycache__
+*.pyc
+docker-compose.yml
+.env
