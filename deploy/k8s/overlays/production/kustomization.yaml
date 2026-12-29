@@ -11,4 +11,4 @@ replicas:
     count: 3
 images:
   - name: ghcr.io/rnanda19/fraudshield-api
-    newTag: 1.0.0
+    newTag: 1.1.0
