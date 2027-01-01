@@ -1,9 +1,9 @@
 # Scoring-service image dependencies, pinned to the versions the champion model was trained and verified with
-fastapi==0.141.1
-uvicorn==0.46.0
-pydantic==2.13.3
-numpy==2.4.4
-scikit-learn==1.8.0
+fastapi==0.168.5
+uvicorn==0.58.0
+pydantic==2.14.4
+numpy==2.4.6
+scikit-learn==1.9.1
 catboost==1.2.10
 prometheus-client==0.27.0
 opentelemetry-sdk==1.46.2
